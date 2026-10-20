@@ -46,6 +46,31 @@ class HomeController extends Controller
 
         $displayCategories = $featuredCategories->isNotEmpty() ? $featuredCategories : $allActiveCategories;
 
+        // Selected Gallery Categories for Vitruvian Gallery section
+        $galleryCategoryIds = json_decode(Setting::get('home_gallery_category_ids', ''), true);
+        if (is_array($galleryCategoryIds) && ! empty($galleryCategoryIds)) {
+            $validIds = array_values(array_filter(array_map('intval', $galleryCategoryIds)));
+            if (! empty($validIds)) {
+                $galleryCategories = Category::whereIn('id', $validIds)
+                    ->where('is_active', true)
+                    ->withProductsCount()
+                    ->orderByRaw('FIELD(id, ' . implode(',', $validIds) . ')')
+                    ->get();
+            } else {
+                $galleryCategories = collect();
+            }
+        } else {
+            $defaultIds = [7, 6, 10, 9, 2];
+            $galleryCategories = Category::whereIn('id', $defaultIds)
+                ->where('is_active', true)
+                ->withProductsCount()
+                ->orderByRaw('FIELD(id, ' . implode(',', $defaultIds) . ')')
+                ->get();
+            if ($galleryCategories->isEmpty()) {
+                $galleryCategories = $allActiveCategories->take(5);
+            }
+        }
+
         // Testimonials (approved reviews with high rating)
         $testimonials = ProductReview::where('is_approved', true)
             ->where('rating', '>=', 4)
@@ -181,12 +206,30 @@ class HomeController extends Controller
             'values' => $values ?? [],
         ];
 
+        $manifestoSettings = [
+            'badge' => Setting::get("manifesto_badge_{$locale}", Setting::get('manifesto_badge', 'THE VITRUVIAN PRINCIPLES')),
+            'title' => Setting::get("manifesto_title_{$locale}", Setting::get('manifesto_title', '“There are pieces that furnish a space, and pieces that define it.”')),
+            'description' => Setting::get("manifesto_description_{$locale}", Setting::get('manifesto_description', 'Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.')),
+        ];
+
+        $gallerySettings = [
+            'badge' => Setting::get("categories_badge_{$locale}", Setting::get('categories_badge', 'HASIBUAN DESIGN')),
+            'title' => Setting::get("categories_title_{$locale}", Setting::get('categories_title', 'ARCHITECTURAL PROPORTION & LIVING')),
+            'featured_badge' => Setting::get("gallery_featured_badge_{$locale}", Setting::get('gallery_featured_badge', 'SIGNATURE COLLECTION')),
+            'featured_title' => Setting::get("gallery_featured_title_{$locale}", Setting::get('gallery_featured_title', 'THE MONACO OUTDOOR SUITE')),
+            'featured_desc' => Setting::get("gallery_featured_desc_{$locale}", Setting::get('gallery_featured_desc', 'Sculptural teak framework paired with weather-resistant quick-dry foam and Italian all-weather textiles.')),
+            'featured_cta_text' => Setting::get("gallery_featured_cta_text_{$locale}", Setting::get('gallery_featured_cta_text', 'EXPLORE COLLECTION')),
+            'featured_cta_link' => Setting::get('gallery_featured_cta_link', '/shop/products?filter[category]=collections'),
+            'featured_image' => Setting::get('gallery_featured_image', 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=2400&auto=format&fit=crop'),
+        ];
+
         // Section Backgrounds
         $sectionBackgrounds = json_decode(Setting::get('section_backgrounds', '{}'), true) ?: [];
 
         return Inertia::render('Shop/Home', [
             'featuredProducts' => ProductResource::collection($featuredProducts),
             'landingCategories' => CategoryResource::collection($displayCategories),
+            'galleryCategories' => CategoryResource::collection($galleryCategories),
             'categories' => CategoryResource::collection($allActiveCategories),
             'articles' => ArticleResource::collection($recentArticles),
             'testimonials' => $testimonials,
@@ -196,6 +239,8 @@ class HomeController extends Controller
             'trustLogos' => $trustLogos,
             'values' => $values,
             'valuesSettings' => $valuesSettings,
+            'manifestoSettings' => $manifestoSettings,
+            'gallerySettings' => $gallerySettings,
             'pageSiteSettings' => $pageSiteSettings,
             'sectionVisibility' => $sectionVisibility,
             'sectionBackgrounds' => $sectionBackgrounds,

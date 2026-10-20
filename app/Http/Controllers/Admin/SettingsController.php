@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Product\ExtractProductFromImageAction;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -437,10 +438,35 @@ class SettingsController extends Controller
                 'section_articles_visible' => filter_var($settings['section_articles_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'section_manifesto_visible' => filter_var($settings['section_manifesto_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'section_interior_design_visible' => filter_var($settings['section_interior_design_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
-                'section_newsletter_visible' => filter_var($settings['section_newsletter_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
+                // Architectural Manifesto
+                'manifesto_badge' => $settings["manifesto_badge_{$locale}"] ?? $settings['manifesto_badge'] ?? 'THE VITRUVIAN PRINCIPLES',
+                'manifesto_title' => $settings["manifesto_title_{$locale}"] ?? $settings['manifesto_title'] ?? '“There are pieces that furnish a space, and pieces that define it.”',
+                'manifesto_description' => $settings["manifesto_description_{$locale}"] ?? $settings['manifesto_description'] ?? 'Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.',
+                // Categories Gallery (Architectural Proportion & Living)
+                'categories_badge' => $settings["categories_badge_{$locale}"] ?? $settings['categories_badge'] ?? 'HASIBUAN DESIGN',
+                'categories_title' => $settings["categories_title_{$locale}"] ?? $settings['categories_title'] ?? 'ARCHITECTURAL PROPORTION & LIVING',
+                'gallery_featured_badge' => $settings["gallery_featured_badge_{$locale}"] ?? $settings['gallery_featured_badge'] ?? 'SIGNATURE COLLECTION',
+                'gallery_featured_title' => $settings["gallery_featured_title_{$locale}"] ?? $settings['gallery_featured_title'] ?? 'THE MONACO OUTDOOR SUITE',
+                'gallery_featured_desc' => $settings["gallery_featured_desc_{$locale}"] ?? $settings['gallery_featured_desc'] ?? 'Sculptural teak framework paired with weather-resistant quick-dry foam and Italian all-weather textiles.',
+                'gallery_featured_cta_text' => $settings["gallery_featured_cta_text_{$locale}"] ?? $settings['gallery_featured_cta_text'] ?? 'EXPLORE COLLECTION',
+                'gallery_featured_cta_link' => $settings['gallery_featured_cta_link'] ?? '/shop/products?filter[category]=collections',
+                'gallery_featured_image' => $settings['gallery_featured_image'] ?? 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=2400&auto=format&fit=crop',
+                'home_gallery_category_ids' => $settings['home_gallery_category_ids'] ?? json_encode([7, 6, 10, 9, 2]),
                 // Section Backgrounds (JSON object)
                 'section_backgrounds' => $settings['section_backgrounds'] ?? '{}',
             ],
+            'availableCategories' => Category::root()
+                ->active()
+                ->ordered()
+                ->get()
+                ->map(fn (Category $c) => [
+                    'id' => $c->id,
+                    'name' => $c->getTranslation('name', $locale) ?: $c->name,
+                    'slug' => $c->slug,
+                    'image_url' => $c->image_url ?: ($c->image_path ? asset('storage/'.$c->image_path) : null),
+                    'is_active' => $c->is_active,
+                    'is_featured' => $c->is_featured,
+                ]),
         ]);
     }
 
@@ -495,6 +521,21 @@ class SettingsController extends Controller
             'section_manifesto_visible' => ['nullable', 'boolean'],
             'section_interior_design_visible' => ['nullable', 'boolean'],
             'section_newsletter_visible' => ['required', 'boolean'],
+            // Architectural Manifesto
+            'manifesto_badge' => ['nullable', 'string', 'max:255'],
+            'manifesto_title' => ['nullable', 'string', 'max:500'],
+            'manifesto_description' => ['nullable', 'string', 'max:2000'],
+            // Categories Gallery (Architectural Proportion & Living)
+            'categories_badge' => ['nullable', 'string', 'max:255'],
+            'categories_title' => ['nullable', 'string', 'max:255'],
+            'gallery_featured_badge' => ['nullable', 'string', 'max:255'],
+            'gallery_featured_title' => ['nullable', 'string', 'max:255'],
+            'gallery_featured_desc' => ['nullable', 'string', 'max:2000'],
+            'gallery_featured_cta_text' => ['nullable', 'string', 'max:255'],
+            'gallery_featured_cta_link' => ['nullable', 'string', 'max:500'],
+            'gallery_featured_image' => ['nullable', 'string', 'max:500'],
+            'gallery_featured_image_file' => ['nullable', 'file', 'max:15360', 'mimes:jpg,jpeg,png,webp,gif'],
+            'home_gallery_category_ids' => ['nullable', 'string'],
             // Section Backgrounds
             'section_backgrounds' => ['nullable', 'string'],
             'section_bg_files' => ['nullable', 'array'],
@@ -502,6 +543,14 @@ class SettingsController extends Controller
         ]);
 
         $locale = app()->getLocale();
+
+        // Handle gallery featured image upload
+        if ($request->hasFile('gallery_featured_image_file')) {
+            $file = $request->file('gallery_featured_image_file');
+            $path = $file->store('settings/gallery', 'public');
+            $validated['gallery_featured_image'] = '/storage/'.$path;
+        }
+        unset($validated['gallery_featured_image_file']);
 
         // Handle site logo file upload
         if ($request->hasFile('site_logo_file')) {
@@ -636,6 +685,9 @@ class SettingsController extends Controller
             'values_badge', 'values_title',
             'craftsmanship_title_1', 'craftsmanship_desc_1',
             'craftsmanship_title_2', 'craftsmanship_desc_2',
+            'manifesto_badge', 'manifesto_title', 'manifesto_description',
+            'categories_badge', 'categories_title',
+            'gallery_featured_badge', 'gallery_featured_title', 'gallery_featured_desc', 'gallery_featured_cta_text',
         ];
 
         foreach ($validated as $key => $value) {

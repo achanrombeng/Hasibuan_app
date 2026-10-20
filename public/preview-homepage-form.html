@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview Visual Formulir Homepage & Struktur Kolom Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --dark: #18181b;
+      --slate: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 30px 0;
+      border-bottom: 4px solid var(--primary);
+    }
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: gap;
+      gap: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      background: rgba(217, 119, 6, 0.2);
+      color: #fbbf24;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
+      transition: all 0.2s;
+    }
+    .btn-download:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+    .section-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .section-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .status-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+    }
+    .input-mock {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #1e293b;
+      font-family: inherit;
+    }
+    .input-mock.font-serif {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+    }
+    .banner-preview {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 16/7;
+      background: #000;
+      margin-top: 14px;
+    }
+    .banner-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      color: white;
+    }
+    .excel-table-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 18px;
+    }
+    .excel-table-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: white;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background: #1e293b;
+      color: white;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    td.client-col {
+      background: #fffbeb;
+      font-weight: 600;
+      border: 2px solid #f59e0b;
+      color: #92400e;
+    }
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .cat-chip.dual {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div>
+        <span class="badge">Hasibuan Design • Admin Homepage Settings</span>
+        <h1>Preview Visual Formulir Beranda & Kolom File Excel</h1>
+        <p style="font-size: 13px; color: #94a3b8; margin-top: 4px;">Acuan tampilan formulir setting beranda untuk pengisian konten oleh klien.</p>
+      </div>
+      <div>
+        <a href="/downloads/FORM_KONTEN_HOMEPAGE_HASIBUAN_DESIGN.xlsx" class="btn-download" download>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Unduh File Excel (.xlsx)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. Categories Gallery Section -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <div>
+          <span class="badge" style="background:#fef3c7; color:#b45309;">Formulir #1</span>
+          <h2 class="section-title">Categories Gallery (Vitruvian Gallery)</h2>
+          <p class="section-desc">Galeri kurasi kategori arsitektur (Monaco Suite, Dining, Living, Bar Sets, dll.)</p>
+        </div>
+        <span class="status-badge">✓ Ditampilkan</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Badge / Tag Sub-Judul</label>
+          <div class="input-mock">HASIBUAN DESIGN</div>
+        </div>
+        <div class="form-group">
+          <label>Judul Utama Galeri</label>
+          <div class="input-mock font-serif">ARCHITECTURAL PROPORTION & LIVING</div>
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 10px;">
+        <h4 style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #334155; margin-bottom: 12px;">Featured Showcase Banner (Grand Banner)</h4>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Badge Koleksi</label>
+            <div class="input-mock">SIGNATURE COLLECTION</div>
+          </div>
+          <div class="form-group">
+            <label>Judul Koleksi Unggulan</label>
+            <div class="input-mock font-serif">THE MONACO OUTDOOR SUITE</div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 10px;">
+          <label>Deskripsi Koleksi</label>
+          <div class="input-mock">Sculptural teak framework paired with weather-resistant quick-dry foam and Italian all-weather textiles.</div>
+        </div>
+        <div class="grid-2" style="margin-top: 10px;">
+          <div class="form-group">
+            <label>Teks Tombol Aksi (CTA)</label>
+            <div class="input-mock">EXPLORE COLLECTION</div>
+          </div>
+          <div class="form-group">
+            <label>Link Tombol Aksi (CTA)</label>
+            <div class="input-mock" style="font-family: 'JetBrains Mono', monospace; font-size: 12px;">/shop/products?filter[category]=collections</div>
+          </div>
+        </div>
+
+        <div class="banner-preview">
+          <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=1600&auto=format&fit=crop" alt="Banner Preview">
+          <div class="banner-overlay">
+            <span style="font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: #cbd5e1;">SIGNATURE COLLECTION</span>
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 400; text-transform: uppercase; margin: 4px 0;">THE MONACO OUTDOOR SUITE</h3>
+            <p style="font-size: 12px; color: #e2e8f0; max-width: 600px;">Sculptural teak framework paired with weather-resistant quick-dry foam and Italian all-weather textiles.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category selection preview -->
+      <div style="margin-top: 18px;">
+        <label>Kategori Terpilih yang Ditampilkan di Beranda (Urutan Tampilan)</label>
+        <div class="cat-chips">
+          <div class="cat-chip dual">#1 Dining Sets (Dual Showcase)</div>
+          <div class="cat-chip dual">#2 Corner Sets (Dual Showcase)</div>
+          <div class="cat-chip">#3 Sun Loungers (Grid)</div>
+          <div class="cat-chip">#4 Natural Rattan (Grid)</div>
+          <div class="cat-chip">#5 Bar Sets (Grid)</div>
+        </div>
+      </div>
+
+      <!-- Excel Columns for this section -->
+      <div class="excel-table-box">
+        <div class="excel-table-title">
+          <span>Struktur Kolom Excel: Sheet "1. Master Form Beranda" / Bagian Categories Gallery</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Badge Sub-Judul</th>
+              <th>Judul Utama Galeri</th>
+              <th>Badge Koleksi</th>
+              <th>Judul Koleksi Unggulan</th>
+              <th>Deskripsi Koleksi</th>
+              <th>Teks Tombol</th>
+              <th>Link Tombol</th>
+              <th>Foto Background</th>
+              <th style="background:#d97706;">Isian Klien</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>HASIBUAN DESIGN</td>
+              <td>ARCHITECTURAL PROPORTION & LIVING</td>
+              <td>SIGNATURE COLLECTION</td>
+              <td>THE MONACO OUTDOOR SUITE</td>
+              <td>Sculptural teak framework...</td>
+              <td>EXPLORE COLLECTION</td>
+              <td>/shop/products...</td>
+              <td>https://images.unsplash...</td>
+              <td class="client-col">[Kolom Kuning di Excel]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Carousel Banners Section -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <div>
+          <span class="badge" style="background:#fef3c7; color:#b45309;">Formulir #2</span>
+          <h2 class="section-title">Lookbook Carousel Banners (Full-Bleed Hero)</h2>
+          <p class="section-desc">Slider banner utama beranda yang berputar otomatis dengan foto beresolusi tinggi.</p>
+        </div>
+        <span class="status-badge">✓ Ditampilkan</span>
+      </div>
+
+      <div class="excel-table-box" style="margin-top: 0;">
+        <div class="excel-table-title">
+          <span>Struktur Kolom Excel: Sheet "2. Carousel Banners"</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Slide #</th>
+              <th>File / Link Media (Foto / Video URL)</th>
+              <th>Tipe Media</th>
+              <th>Link Tujuan Tombol (CTA)</th>
+              <th>Urutan</th>
+              <th style="background:#d97706;">Isian Klien (Link Foto / File)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Slide 1</td>
+              <td>https://images.unsplash.com/photo-1600585154340-be6161a56a0c</td>
+              <td>image</td>
+              <td>/shop/products?filter[category]=collections</td>
+              <td>1</td>
+              <td class="client-col">[Klien isi link/file foto slide 1]</td>
+            </tr>
+            <tr>
+              <td>Slide 2</td>
+              <td>https://images.unsplash.com/photo-1600210492486-724fe5c67fb0</td>
+              <td>image</td>
+              <td>/shop/products?filter[category]=chairs</td>
+              <td>2</td>
+              <td class="client-col">[Klien isi link/file foto slide 2]</td>
+            </tr>
+            <tr>
+              <td>Slide 3</td>
+              <td>https://images.unsplash.com/photo-1617806118233-18e1de247200</td>
+              <td>image</td>
+              <td>/shop/products?filter[category]=dining-sets</td>
+              <td>3</td>
+              <td class="client-col">[Klien isi link/file foto slide 3]</td>
+            </tr>
+            <tr>
+              <td>Slide 4</td>
+              <td>https://images.unsplash.com/photo-1512917774080-9991f1c4c750</td>
+              <td>image</td>
+              <td>/shop/products?filter[category]=sun-loungers</td>
+              <td>4</td>
+              <td class="client-col">[Klien isi link/file foto slide 4]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. Brand Manifesto & 3 Pillars -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <div>
+          <span class="badge" style="background:#fef3c7; color:#b45309;">Formulir #3</span>
+          <h2 class="section-title">Architectural Manifesto & Vitruvian Values (3 Pilar)</h2>
+          <p class="section-desc">Kutipan filosofi kemewahan brand dan 3 pilar mutu material.</p>
+        </div>
+        <span class="status-badge">✓ Ditampilkan</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Badge Sub-Judul Manifesto</label>
+          <div class="input-mock">THE VITRUVIAN PRINCIPLES</div>
+        </div>
+        <div class="form-group">
+          <label>Kutipan Utama (Quote)</label>
+          <div class="input-mock font-serif">“There are pieces that furnish a space, and pieces that define it.”</div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top: 10px;">
+        <label>Deskripsi Lengkap Filosofi Brand</label>
+        <div class="input-mock">Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.</div>
+      </div>
+
+      <div class="excel-table-box">
+        <div class="excel-table-title">
+          <span>Struktur Kolom Excel: Sheet "1. Master Form Beranda" / 3 Pilar Nilai Brand</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Pilar #</th>
+              <th>Judul Pilar Nilai</th>
+              <th>Deskripsi Nilai & Mutu</th>
+              <th style="background:#d97706;">Isian Klien</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Pilar 1</td>
+              <td>SOLID INDONESIAN TEAK</td>
+              <td>Sustainably harvested Blora teak, aged and kiln-dried with exceptional natural oil content for enduring structural resilience.</td>
+              <td class="client-col">[Klien isi judul & deskripsi pilar 1]</td>
+            </tr>
+            <tr>
+              <td>Pilar 2</td>
+              <td>ALL-WEATHER ARTISANAL WEAVE</td>
+              <td>Hand-woven by generational masters of Cirebon using high-density synthetic fibers engineered to resist UV, moisture, and sea salt.</td>
+              <td class="client-col">[Klien isi judul & deskripsi pilar 2]</td>
+            </tr>
+            <tr>
+              <td>Pilar 3</td>
+              <td>ARCHITECTURAL SCALE & PROPORTION</td>
+              <td>Engineered for monumental spaces with classical Vitruvian balance, seamless joins, and export-grade structural warranties.</td>
+              <td class="client-col">[Klien isi judul & deskripsi pilar 3]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. Artisanal Craftsmanship -->
+    <div class="section-card">
+      <div class="section-card-header">
+        <div>
+          <span class="badge" style="background:#fef3c7; color:#b45309;">Formulir #4</span>
+          <h2 class="section-title">Artisanal Craftsmanship Showcase (2-Row Visual Storytelling)</h2>
+          <p class="section-desc">2 Baris narasi mendalam keahlian anyaman dan mutu kayu jati bersertifikat.</p>
+        </div>
+        <span class="status-badge">✓ Ditampilkan</span>
+      </div>
+
+      <div class="excel-table-box" style="margin-top: 0;">
+        <div class="excel-table-title">
+          <span>Struktur Kolom Excel: Sheet "3. Craftsmanship Showcase"</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Baris</th>
+              <th>Judul Baris</th>
+              <th>Deskripsi Narasi</th>
+              <th>Foto Slider 1</th>
+              <th>Foto Slider 2</th>
+              <th>Foto Slider 3</th>
+              <th style="background:#d97706;">Isian Klien</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Row 1 (Anyaman)</td>
+              <td>HANDCRAFTED ALL-WEATHER WEAVING</td>
+              <td>Traditional hand-weaving techniques passed through generations of master artisans...</td>
+              <td>photo-1586023492125...</td>
+              <td>photo-1538688525198...</td>
+              <td>photo-1618221195710...</td>
+              <td class="client-col">[Isian judul, deskripsi, & foto row 1]</td>
+            </tr>
+            <tr>
+              <td>Row 2 (Kayu Jati)</td>
+              <td>GRADE-A CERTIFIED SUSTAINABLE TEAK</td>
+              <td>Sourced exclusively from responsibly managed Indonesian plantations, our premium teak wood...</td>
+              <td>photo-1542601906990...</td>
+              <td>photo-1448375240586...</td>
+              <td>photo-1513694203232...</td>
+              <td class="client-col">[Isian judul, deskripsi, & foto row 2]</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

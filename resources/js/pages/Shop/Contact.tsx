@@ -221,8 +221,8 @@ export default function Contact() {
                 <div
                   className={
                     isSingleLocation
-                      ? 'mx-auto max-w-3xl'
-                      : 'grid grid-cols-1 gap-10 lg:grid-cols-2'
+                      ? 'mx-auto max-w-5xl lg:max-w-6xl'
+                      : 'mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-2 xl:max-w-7xl'
                   }
                 >
                   {/* Left: Showroom Map Card */}
@@ -246,7 +246,13 @@ export default function Contact() {
                         </div>
                       </div>
 
-                      <div className="relative aspect-[16/10] min-h-[300px] w-full overflow-hidden border border-neutral-200/80 bg-neutral-100">
+                      <div
+                        className={`relative w-full overflow-hidden border border-neutral-200/80 bg-neutral-100 ${
+                          isSingleLocation
+                            ? 'h-[440px] sm:h-[480px] md:h-[520px]'
+                            : 'aspect-[16/10] min-h-[300px]'
+                        }`}
+                      >
                         <iframe
                           src={(() => {
                             const rawUrl = siteSettings?.maps_showroom_url;
@@ -296,7 +302,13 @@ export default function Contact() {
                         </div>
                       </div>
 
-                      <div className="relative aspect-[16/10] min-h-[300px] w-full overflow-hidden border border-neutral-200/80 bg-neutral-100">
+                      <div
+                        className={`relative w-full overflow-hidden border border-neutral-200/80 bg-neutral-100 ${
+                          isSingleLocation
+                            ? 'h-[440px] sm:h-[480px] md:h-[520px]'
+                            : 'aspect-[16/10] min-h-[300px]'
+                        }`}
+                      >
                         <iframe
                           src={(() => {
                             const rawUrl = siteSettings?.maps_factory_url;

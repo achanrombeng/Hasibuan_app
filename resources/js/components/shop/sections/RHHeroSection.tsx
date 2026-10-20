@@ -13,7 +13,7 @@ interface HeroSlide {
   mediaType?: 'image' | 'video';
   primaryCtaText: string;
   primaryCtaHref: string;
-  secondaryCtaText: string;
+  secondaryCtaText?: string;
   secondaryCtaHref?: string;
   onSecondaryClick?: () => void;
 }
@@ -46,8 +46,6 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
         'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2400&auto=format&fit=crop',
       primaryCtaText: 'EXPLORE THE COLLECTION',
       primaryCtaHref: '/shop/products?filter[category]=collections',
-      secondaryCtaText: 'VIEW SOURCE BOOK',
-      onSecondaryClick: onOpenCatalog,
     },
     {
       id: 'contemporary-living',
@@ -78,15 +76,13 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
     {
       id: 'resort-poolside',
       tag: 'HASIBUAN RESORT & SUN',
-      title: 'THE RESORT & POOLSIDE SOURCE BOOK',
+      title: 'THE RESORT & POOLSIDE COLLECTION',
       subtitle:
         'Sculptural Sunbeds, Daybeds and Architectural Furnishings Built for the Elements',
       image:
         'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2400&auto=format&fit=crop',
       primaryCtaText: 'VIEW SUN LOUNGERS',
       primaryCtaHref: '/shop/products?filter[category]=sun-loungers',
-      secondaryCtaText: 'EXPLORE SOURCE BOOK',
-      onSecondaryClick: onOpenCatalog,
     },
   ];
 
@@ -111,8 +107,6 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
       mediaType: b.media_type || 'image',
       primaryCtaText: (b as any).cta_text || 'EXPLORE COLLECTION',
       primaryCtaHref: b.link || '/shop/products',
-      secondaryCtaText: 'VIEW SOURCE BOOK',
-      onSecondaryClick: onOpenCatalog,
     }));
   } else if (
     heroSettings &&
@@ -130,8 +124,6 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
         mediaType: heroSettings.media_type,
         primaryCtaText: 'EXPLORE COLLECTION',
         primaryCtaHref: '/shop/products',
-        secondaryCtaText: 'VIEW SOURCE BOOK',
-        onSecondaryClick: onOpenCatalog,
       },
       ...defaultSlides.slice(1),
     ];
@@ -237,7 +229,7 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
                 {slide.primaryCtaText}
               </Link>
 
-              {slide.onSecondaryClick ? (
+              {slide.secondaryCtaText && slide.onSecondaryClick ? (
                 <button
                   type="button"
                   onClick={slide.onSecondaryClick}
@@ -245,7 +237,7 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
                 >
                   {slide.secondaryCtaText}
                 </button>
-              ) : slide.secondaryCtaHref ? (
+              ) : slide.secondaryCtaText && slide.secondaryCtaHref ? (
                 <Link
                   href={slide.secondaryCtaHref}
                   className="w-64 sm:w-auto inline-flex items-center justify-center px-8 py-3.5 border border-white/60 text-white/90 text-[11px] md:text-xs tracking-[0.28em] uppercase font-light hover:border-white hover:text-white hover:bg-white/10 transition-all duration-300"

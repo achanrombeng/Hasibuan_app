@@ -1,5 +1,4 @@
 import { BreadcrumbStructuredData, SEOHead } from '@/components/seo';
-import { CatalogModal } from '@/components/shop/CatalogModal';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { ProductImagePlaceholder } from '@/components/shop/ProductImagePlaceholder';
 import { ShopLayout } from '@/layouts/ShopLayout';
@@ -14,7 +13,6 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -118,7 +116,6 @@ export default function ProductsIndex({
 
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
-  const [catalogModalOpen, setCatalogModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(
     safeFilters.filter?.name || '',
   );
@@ -282,18 +279,8 @@ export default function ProductsIndex({
                   </h2>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
-                  {/* Action Button: Source Book Modal */}
-                  <button
-                    type="button"
-                    onClick={() => setCatalogModalOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-2 border border-neutral-900 bg-neutral-900 px-5 py-2.5 text-[11px] font-medium tracking-[0.2em] text-white uppercase hover:bg-neutral-800 transition-colors"
-                  >
-                    <BookOpen size={14} />
-                    <span>SOURCE BOOKS</span>
-                  </button>
-
-                  {selectedCategory && (
+                {selectedCategory && (
+                  <div className="flex flex-wrap items-center gap-3">
                     <Link
                       href="/shop/products"
                       className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wider text-neutral-700 hover:text-black uppercase transition-colors"
@@ -301,8 +288,8 @@ export default function ProductsIndex({
                       <span>VIEW ALL</span>
                       <ArrowRight size={14} />
                     </Link>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Category Cards Grid */}
@@ -515,13 +502,6 @@ export default function ProductsIndex({
           }}
           onClear={clearFilters}
           hasActiveFilters={!!hasActiveFilters}
-        />
-        {/* Product Catalog Modal */}
-        <CatalogModal
-          isOpen={catalogModalOpen}
-          onClose={() => setCatalogModalOpen(false)}
-          pdfUrl={siteSettings?.catalog_pdf_url}
-          docxUrl={siteSettings?.catalog_docx_url}
         />
       </ShopLayout>
     </>

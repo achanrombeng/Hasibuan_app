@@ -4,9 +4,11 @@ import {
   ApiCategory,
   ApiProduct,
   CraftsmanshipSettings,
+  GallerySettings,
   HeroSettings,
   HomeTestimonial,
   HomeValue,
+  ManifestoSettings,
   ValuesSettings,
   SectionBackgroundsMap,
 } from '@/types/shop';
@@ -44,6 +46,7 @@ interface SectionVisibility {
 interface LandingViewProps {
   featuredProducts?: ApiProduct[];
   featuredCategories?: ApiCategory[];
+  galleryCategories?: ApiCategory[];
   categories?: ApiCategory[];
   articles?: ArticleItem[];
   testimonials?: HomeTestimonial[];
@@ -52,6 +55,8 @@ interface LandingViewProps {
   trustLogos?: (string | { name: string; logo_url?: string })[];
   values?: HomeValue[];
   valuesSettings?: ValuesSettings;
+  manifestoSettings?: ManifestoSettings;
+  gallerySettings?: GallerySettings;
   carouselBanners?: any[];
   sectionVisibility?: Partial<SectionVisibility>;
   sectionBackgrounds?: SectionBackgroundsMap;
@@ -60,6 +65,7 @@ interface LandingViewProps {
 export const LandingView: React.FC<LandingViewProps> = ({
   featuredProducts = [],
   featuredCategories = [],
+  galleryCategories = [],
   categories = [],
   articles = [],
   testimonials = [],
@@ -68,6 +74,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
   trustLogos = [],
   values = [],
   valuesSettings,
+  manifestoSettings,
+  gallerySettings,
   carouselBanners = [],
   sectionVisibility,
   sectionBackgrounds,
@@ -93,7 +101,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
   };
 
   const activeCategories =
-    categories && categories.length > 0 ? categories : featuredCategories;
+    galleryCategories && galleryCategories.length > 0
+      ? galleryCategories
+      : categories && categories.length > 0
+        ? categories
+        : featuredCategories;
 
   const showHero =
     visibility.hero ||
@@ -128,6 +140,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
       {visibility.categories && (
         <RHGallerySection
           categories={activeCategories}
+          gallerySettings={gallerySettings}
           bgConfig={sectionBackgrounds?.['categories']}
         />
       )}
@@ -142,7 +155,10 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
       {/* 5. Vitruvian Architectural Manifesto / Philosophy */}
       {visibility.manifesto && (
-        <RHManifestoSection bgConfig={sectionBackgrounds?.['manifesto']} />
+        <RHManifestoSection
+          manifestoSettings={manifestoSettings}
+          bgConfig={sectionBackgrounds?.['manifesto']}
+        />
       )}
 
       {/* 6. Vitruvian Core Values (Sync with Admin Home Values & Philosophy) */}

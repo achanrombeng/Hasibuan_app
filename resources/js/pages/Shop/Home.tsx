@@ -15,6 +15,7 @@ import { useState } from 'react';
 export default function Home({
   featuredProducts,
   landingCategories,
+  galleryCategories,
   categories,
   articles,
   testimonials,
@@ -25,10 +26,13 @@ export default function Home({
   valuesSettings,
   pageSiteSettings,
   carouselBanners,
+  manifestoSettings,
+  gallerySettings,
   sectionVisibility,
   sectionBackgrounds,
 }: HomePageProps & {
   landingCategories: any;
+  galleryCategories?: any;
   categories?: any;
   articles?: any;
   sectionVisibility?: any;
@@ -134,6 +138,11 @@ export default function Home({
           <LandingView
             featuredProducts={featuredProducts.data}
             featuredCategories={landingCategories.data}
+            galleryCategories={
+              (Array.isArray(galleryCategories)
+                ? galleryCategories
+                : galleryCategories?.data) || []
+            }
             categories={
               categories?.data || categories || landingCategories?.data
             }
@@ -144,6 +153,8 @@ export default function Home({
             trustLogos={trustLogos}
             values={values}
             valuesSettings={valuesSettings}
+            manifestoSettings={manifestoSettings}
+            gallerySettings={gallerySettings}
             carouselBanners={carouselBanners}
             sectionVisibility={sectionVisibility}
             sectionBackgrounds={sectionBackgrounds}

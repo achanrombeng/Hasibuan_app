@@ -1,18 +1,28 @@
 import { cn } from '@/lib/utils';
-import { SectionBgConfig } from '@/types/shop';
+import { ManifestoSettings, SectionBgConfig } from '@/types/shop';
 import { motion } from 'framer-motion';
 import React from 'react';
 import { getSectionBgStyles, isDarkTheme, SectionBgOverlay } from './sectionBgHelper';
 
 interface RHManifestoSectionProps {
   bgConfig?: SectionBgConfig;
+  manifestoSettings?: ManifestoSettings;
 }
 
 export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
   bgConfig,
+  manifestoSettings,
 }) => {
   const isCustom = bgConfig && bgConfig.type !== 'default';
   const isDark = isDarkTheme(bgConfig);
+
+  const badge = manifestoSettings?.badge || 'THE VITRUVIAN PRINCIPLES';
+  const title =
+    manifestoSettings?.title ||
+    '“There are pieces that furnish a space, and pieces that define it.”';
+  const description =
+    manifestoSettings?.description ||
+    'Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.';
 
   return (
     <section
@@ -42,7 +52,7 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
             isDark ? 'text-neutral-300' : 'text-neutral-500',
           )}
         >
-          THE VITRUVIAN PRINCIPLES
+          {badge}
         </motion.span>
 
         <blockquote
@@ -51,7 +61,7 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
             isDark ? 'text-white' : 'text-neutral-900',
           )}
         >
-          “There are pieces that furnish a space, and pieces that define it.”
+          {title}
         </blockquote>
 
         <motion.div
@@ -71,7 +81,7 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
             isDark ? 'text-neutral-200' : 'text-neutral-600',
           )}
         >
-          Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.
+          {description}
         </p>
       </motion.div>
     </section>

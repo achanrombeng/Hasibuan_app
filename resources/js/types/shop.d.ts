@@ -263,6 +263,23 @@ export interface SectionBgConfig {
 
 export type SectionBackgroundsMap = Record<string, SectionBgConfig>;
 
+export interface ManifestoSettings {
+  badge?: string;
+  title?: string;
+  description?: string;
+}
+
+export interface GallerySettings {
+  badge?: string;
+  title?: string;
+  featured_badge?: string;
+  featured_title?: string;
+  featured_desc?: string;
+  featured_cta_text?: string;
+  featured_cta_link?: string;
+  featured_image?: string;
+}
+
 export interface HomePageProps {
   featuredProducts: { data: ApiProduct[] };
   featuredCategories: { data: ApiCategory[] };
@@ -272,6 +289,8 @@ export interface HomePageProps {
   trustLogos: string[];
   values: HomeValue[];
   valuesSettings?: ValuesSettings;
+  manifestoSettings?: ManifestoSettings;
+  gallerySettings?: GallerySettings;
   pageSiteSettings: HomeSiteSettings;
   carouselBanners: CarouselBannerSlide[];
   sectionBackgrounds?: SectionBackgroundsMap;

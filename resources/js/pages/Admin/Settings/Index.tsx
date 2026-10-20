@@ -11,15 +11,12 @@ import { Head, router, useForm } from '@inertiajs/react';
 import {
   ArrowDown,
   ArrowUp,
-  BookOpen,
   Building2,
   Check,
   ExternalLink,
   Eye,
   EyeOff,
-  FileText,
   Globe,
-  Loader2,
   Mail,
   MessageCircle,
   Phone,
@@ -187,11 +184,6 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
         ? Boolean(settings.show_factory)
         : settings.location_display_mode !== 'showroom',
     social_links: JSON.stringify(initialSocialLinks),
-    catalog_title: settings.catalog_title || 'Ronica Product Catalogue 2026',
-    catalog_pdf_file: null as File | null,
-    catalog_docx_file: null as File | null,
-    delete_catalog_pdf: false,
-    delete_catalog_docx: false,
   });
 
   const updateSocialItems = (newItems: SocialItem[]) => {
@@ -257,48 +249,9 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
     updateSocialItems(newItems);
   };
 
-  const [deletingType, setDeletingType] = useState<string | null>(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { t } = useTranslation();
-
-  const handleDeleteCatalog = (type: 'pdf' | 'docx') => {
-    if (
-      confirm(
-        `Are you sure you want to delete this ${type.toUpperCase()} catalog file?`,
-      )
-    ) {
-      setDeletingType(type);
-      router.post(
-        '/admin/settings/delete-catalog',
-        { type },
-        {
-          preserveScroll: true,
-          onSuccess: () => {
-            if (type === 'pdf') {
-              setData((prev) => ({
-                ...prev,
-                catalog_pdf_url: '',
-                catalog_pdf_file: null,
-                delete_catalog_pdf: true,
-              }));
-            } else {
-              setData((prev) => ({
-                ...prev,
-                catalog_docx_url: '',
-                catalog_docx_file: null,
-                delete_catalog_docx: true,
-              }));
-            }
-            setDeletingType(null);
-          },
-          onError: () => {
-            setDeletingType(null);
-          },
-        },
-      );
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1333,158 +1286,6 @@ export default function SettingsIndex({ settings }: SettingsIndexProps) {
             )}
           </div>
 
-          {/* E-Catalog Upload Section (Single Column Layout) */}
-          <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50">
-                <BookOpen className="h-5 w-5 text-teal-600" />
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold text-neutral-900">
-                  E-Catalog Product Document (PDF / Word)
-                </h2>
-                <p className="text-sm text-neutral-500">
-                  Upload your official product catalogue document in PDF or Word
-                  format
-                </p>
-              </div>
-            </div>
-
-            <div className="w-full space-y-4 rounded-lg border border-neutral-200 bg-neutral-50/50 p-5">
-              {/* Catalog Title Input */}
-              <div>
-                <label className="mb-2 block text-xs font-semibold text-neutral-800">
-                  Catalog Title
-                </label>
-                <input
-                  type="text"
-                  value={data.catalog_title}
-                  onChange={(e) => setData('catalog_title', e.target.value)}
-                  placeholder="e.g. Hasibuan Furniture Catalogue 2026"
-                  className="w-full rounded-lg border border-neutral-200 bg-white px-4 py-2.5 text-xs text-neutral-900 transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
-                />
-                <p className="mt-1 text-[11px] text-neutral-500">
-                  The title displayed at the top of the interactive catalog
-                  preview modal
-                </p>
-              </div>
-
-              {/* Document File Section */}
-              <div className="border-t border-neutral-200/60 pt-2">
-                <label className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-neutral-800">
-                  <FileText className="h-4 w-4 text-teal-600" />
-                  Catalog Document File (.pdf / .docx / .doc)
-                </label>
-
-                {/* Current PDF file indicator */}
-                {data.catalog_pdf_url && (
-                  <div className="mb-3 flex items-center justify-between rounded-md border border-neutral-200 bg-white p-3 text-xs shadow-2xs">
-                    <div className="flex min-w-0 items-center gap-2 truncate">
-                      <span className="shrink-0 rounded bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800 uppercase">
-                        PDF
-                      </span>
-                      <span className="truncate font-medium text-neutral-700">
-                        {data.catalog_pdf_url}
-                      </span>
-                    </div>
-                    <div className="ml-2 flex shrink-0 items-center gap-2.5">
-                      <a
-                        href={data.catalog_pdf_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-teal-600 hover:underline"
-                      >
-                        Preview
-                      </a>
-                      <button
-                        type="button"
-                        disabled={deletingType === 'pdf'}
-                        onClick={() => handleDeleteCatalog('pdf')}
-                        className="inline-flex cursor-pointer items-center gap-1 font-semibold text-red-600 hover:text-red-700 hover:underline disabled:opacity-50"
-                        title="Delete PDF file"
-                      >
-                        {deletingType === 'pdf' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
-                        )}
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Current Word file indicator */}
-                {data.catalog_docx_url && (
-                  <div className="mb-3 flex items-center justify-between rounded-md border border-neutral-200 bg-white p-3 text-xs shadow-2xs">
-                    <div className="flex min-w-0 items-center gap-2 truncate">
-                      <span className="shrink-0 rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800 uppercase">
-                        Word
-                      </span>
-                      <span className="truncate font-medium text-neutral-700">
-                        {data.catalog_docx_url}
-                      </span>
-                    </div>
-                    <div className="ml-2 flex shrink-0 items-center gap-2.5">
-                      <a
-                        href={data.catalog_docx_url}
-                        download
-                        className="font-semibold text-blue-600 hover:underline"
-                      >
-                        Download
-                      </a>
-                      <button
-                        type="button"
-                        disabled={deletingType === 'docx'}
-                        onClick={() => handleDeleteCatalog('docx')}
-                        className="inline-flex cursor-pointer items-center gap-1 font-semibold text-red-600 hover:text-red-700 hover:underline disabled:opacity-50"
-                        title="Delete Word file"
-                      >
-                        {deletingType === 'docx' ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
-                        )}
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Single File Upload Input for PDF or Word */}
-                <div className="flex items-center gap-3">
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0] || null;
-                      if (file) {
-                        const ext = file.name.split('.').pop()?.toLowerCase();
-                        if (ext === 'pdf') {
-                          setData((prev) => ({
-                            ...prev,
-                            catalog_pdf_file: file,
-                            catalog_docx_file: null,
-                          }));
-                        } else {
-                          setData((prev) => ({
-                            ...prev,
-                            catalog_docx_file: file,
-                            catalog_pdf_file: null,
-                          }));
-                        }
-                      }
-                    }}
-                    className="block w-full cursor-pointer text-xs text-neutral-500 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-4 file:py-2.5 file:text-xs file:font-semibold file:text-white hover:file:bg-teal-700"
-                  />
-                </div>
-                <p className="mt-2.5 text-xs text-neutral-500">
-                  Supported formats: <b>PDF (.pdf)</b> or{' '}
-                  <b>Word (.docx, .doc)</b>. Max file size: 50 MB.
-                </p>
-              </div>
-            </div>
-          </div>
 
           {/* Sticky Submit Bar */}
           <div className="sticky bottom-6 z-30 flex items-center justify-between rounded-2xl border border-neutral-200/80 bg-white/90 px-6 py-4 shadow-xl backdrop-blur-md">

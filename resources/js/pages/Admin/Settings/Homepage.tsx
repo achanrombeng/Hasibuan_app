@@ -6,6 +6,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import { toast } from 'sonner';
 import MDEditor from '@uiw/react-md-editor';
 import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
 import {
   ArrowDown,
   ArrowRight,
@@ -45,8 +46,18 @@ interface CarouselBanner {
   sort_order: number;
 }
 
+export interface AdminCategoryOption {
+  id: number;
+  name: string;
+  slug: string;
+  image_url?: string | null;
+  is_active: boolean;
+  is_featured: boolean;
+}
+
 interface HomepageSettingsProps {
   locale: string;
+  availableCategories?: AdminCategoryOption[];
   settings: {
     site_logo?: string;
     hero_badge: string;
@@ -85,6 +96,20 @@ interface HomepageSettingsProps {
     section_interior_design_visible?: boolean;
     section_newsletter_visible: boolean;
     section_backgrounds?: string;
+    // Architectural Manifesto
+    manifesto_badge?: string;
+    manifesto_title?: string;
+    manifesto_description?: string;
+    // Categories Gallery (Architectural Proportion & Living)
+    categories_badge?: string;
+    categories_title?: string;
+    gallery_featured_badge?: string;
+    gallery_featured_title?: string;
+    gallery_featured_desc?: string;
+    gallery_featured_cta_text?: string;
+    gallery_featured_cta_link?: string;
+    gallery_featured_image?: string;
+    home_gallery_category_ids?: string;
   };
 }
 
@@ -117,6 +142,7 @@ export type HomepageVisibilityField =
 export default function HomepageSettings({
   settings,
   locale,
+  availableCategories = [],
 }: HomepageSettingsProps) {
   // Parse JSON strings
   const initialTrustLogos: TrustLogo[] = (() => {
@@ -132,6 +158,60 @@ export default function HomepageSettings({
     }
   })();
   const initialValues = JSON.parse(settings.home_values || '[]');
+
+  // Selected Homepage Gallery Categories state
+  const initialCategoryIds: number[] = (() => {
+    try {
+      const parsed = JSON.parse(
+        settings.home_gallery_category_ids || '[7,6,10,9,2]',
+      );
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((id) => Number(id));
+      }
+      return [7, 6, 10, 9, 2];
+    } catch {
+      return [7, 6, 10, 9, 2];
+    }
+  })();
+  const [selectedCategoryIds, setSelectedCategoryIds] =
+    useState<number[]>(initialCategoryIds);
+
+  const toggleCategory = (id: number) => {
+    setSelectedCategoryIds((prev) => {
+      if (prev.includes(id)) {
+        return prev.filter((catId) => catId !== id);
+      } else {
+        return [...prev, id];
+      }
+    });
+  };
+
+  const moveCategoryOrder = (index: number, direction: 'up' | 'down') => {
+    setSelectedCategoryIds((prev) => {
+      const targetIndex = direction === 'up' ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const copy = [...prev];
+      const temp = copy[index];
+      copy[index] = copy[targetIndex];
+      copy[targetIndex] = temp;
+      return copy;
+    });
+  };
+
+  const selectAllCategories = () => {
+    setSelectedCategoryIds(availableCategories.map((c) => c.id));
+  };
+
+  const resetToDefaultCategories = () => {
+    const defaultIds = [7, 6, 10, 9, 2];
+    setSelectedCategoryIds(
+      defaultIds.filter((id) => availableCategories.some((c) => c.id === id)),
+    );
+  };
+
+  const clearAllCategories = () => {
+    setSelectedCategoryIds([]);
+  };
 
   const initialCarouselBanners: CarouselBanner[] = (() => {
     try {
@@ -311,6 +391,44 @@ export default function HomepageSettings({
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Gallery Featured Image state
+  const isGalleryUploaded = (settings.gallery_featured_image || '').startsWith(
+    '/storage/settings/gallery/',
+  );
+  const [galleryImageMode, setGalleryImageMode] = useState<'upload' | 'url'>(
+    isGalleryUploaded ? 'upload' : 'url',
+  );
+  const [galleryFeaturedImageFile, setGalleryFeaturedImageFile] =
+    useState<File | null>(null);
+  const [galleryFeaturedPreview, setGalleryFeaturedPreview] = useState<string>(
+    settings.gallery_featured_image ||
+      'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=2400&auto=format&fit=crop',
+  );
+  const [galleryCompressing, setGalleryCompressing] = useState(false);
+  const [galleryDragging, setGalleryDragging] = useState(false);
+  const galleryFileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleGalleryImageSelect = useCallback(async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      toast.error('Pilih file gambar yang valid (JPG, PNG, WEBP, GIF)');
+      return;
+    }
+    setGalleryCompressing(true);
+    try {
+      const compressed = await compressImage(file, {
+        maxSizeMB: 2,
+        maxWidthOrHeight: 2400,
+      });
+      setGalleryFeaturedImageFile(compressed);
+      setGalleryFeaturedPreview(URL.createObjectURL(compressed));
+    } catch {
+      setGalleryFeaturedImageFile(file);
+      setGalleryFeaturedPreview(URL.createObjectURL(file));
+    } finally {
+      setGalleryCompressing(false);
+    }
+  }, []);
+
   const {
     data,
     setData,
@@ -359,6 +477,33 @@ export default function HomepageSettings({
     section_interior_design_visible:
       settings.section_interior_design_visible ?? true,
     section_newsletter_visible: settings.section_newsletter_visible ?? true,
+    // Architectural Manifesto
+    manifesto_badge: settings.manifesto_badge || 'THE VITRUVIAN PRINCIPLES',
+    manifesto_title:
+      settings.manifesto_title ||
+      '“There are pieces that furnish a space, and pieces that define it.”',
+    manifesto_description:
+      settings.manifesto_description ||
+      'Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.',
+    // Categories Gallery (Architectural Proportion & Living)
+    categories_badge: settings.categories_badge || 'HASIBUAN DESIGN',
+    categories_title:
+      settings.categories_title || 'ARCHITECTURAL PROPORTION & LIVING',
+    gallery_featured_badge:
+      settings.gallery_featured_badge || 'SIGNATURE COLLECTION',
+    gallery_featured_title:
+      settings.gallery_featured_title || 'THE MONACO OUTDOOR SUITE',
+    gallery_featured_desc:
+      settings.gallery_featured_desc ||
+      'Sculptural teak framework paired with weather-resistant quick-dry foam and Italian all-weather textiles.',
+    gallery_featured_cta_text:
+      settings.gallery_featured_cta_text || 'EXPLORE COLLECTION',
+    gallery_featured_cta_link:
+      settings.gallery_featured_cta_link ||
+      '/shop/products?filter[category]=collections',
+    gallery_featured_image:
+      settings.gallery_featured_image ||
+      'https://images.unsplash.com/photo-1540555700478-4be289fbecef?q=80&w=2400&auto=format&fit=crop',
   });
 
   const [processing, setProcessing] = useState(false);
@@ -537,6 +682,29 @@ export default function HomepageSettings({
         detectMediaTypeFromUrl(data.hero_image_main || ''),
       );
     }
+
+    // Architectural Manifesto
+    formData.append('manifesto_badge', data.manifesto_badge || '');
+    formData.append('manifesto_title', data.manifesto_title || '');
+    formData.append('manifesto_description', data.manifesto_description || '');
+
+    // Categories Gallery (Architectural Proportion & Living)
+    formData.append('categories_badge', data.categories_badge || '');
+    formData.append('categories_title', data.categories_title || '');
+    formData.append('gallery_featured_badge', data.gallery_featured_badge || '');
+    formData.append('gallery_featured_title', data.gallery_featured_title || '');
+    formData.append('gallery_featured_desc', data.gallery_featured_desc || '');
+    formData.append('gallery_featured_cta_text', data.gallery_featured_cta_text || '');
+    formData.append('gallery_featured_cta_link', data.gallery_featured_cta_link || '');
+    if (galleryImageMode === 'upload' && galleryFeaturedImageFile) {
+      formData.append('gallery_featured_image_file', galleryFeaturedImageFile);
+    } else {
+      formData.append('gallery_featured_image', data.gallery_featured_image || '');
+    }
+    formData.append(
+      'home_gallery_category_ids',
+      JSON.stringify(selectedCategoryIds),
+    );
 
     // Section Backgrounds
     formData.append('section_backgrounds', JSON.stringify(sectionBackgrounds));
@@ -1444,24 +1612,461 @@ export default function HomepageSettings({
               </div>
             </div>
 
-            {/* Quick link & info */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-neutral-200/80 bg-neutral-50/70 p-4">
-              <div className="space-y-0.5">
-                <p className="text-xs font-medium text-neutral-800">
-                  Manajemen Item Kategori
-                </p>
-                <p className="text-[11px] text-neutral-500">
-                  Item kategori, foto arsitektur, dan slug navigasi dikelola secara terpusat pada halaman Kategori.
+            {/* Section 1: Header / Vitruvian Section Title */}
+            <div className="rounded-lg border border-neutral-200/90 bg-neutral-50/60 p-4 space-y-4">
+              <div className="flex items-center justify-between border-b border-neutral-200/80 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600" /> Header Bagian Galeri Arsitektur
+                </h3>
+                <span className="text-[11px] text-neutral-400">
+                  Bahasa: {locale === 'id' ? 'Indonesia' : 'English'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Badge / Tag Sub-Judul
+                  </label>
+                  <input
+                    type="text"
+                    value={data.categories_badge}
+                    onChange={(e) => setData('categories_badge', e.target.value)}
+                    placeholder="HASIBUAN DESIGN"
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-neutral-400">
+                    Label kecil di atas judul (misal: HASIBUAN DESIGN).
+                  </p>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Judul Utama Galeri
+                  </label>
+                  <input
+                    type="text"
+                    value={data.categories_title}
+                    onChange={(e) => setData('categories_title', e.target.value)}
+                    placeholder="ARCHITECTURAL PROPORTION & LIVING"
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm font-serif text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-neutral-400">
+                    Judul besar dengan tipografi serif arsitektural.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Grand Featured Showcase Banner (The Monaco Suite Banner) */}
+            <div className="rounded-lg border border-neutral-200/90 bg-neutral-50/60 p-4 space-y-4">
+              <div className="flex items-center justify-between border-b border-neutral-200/80 pb-2">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                    <Image className="h-3.5 w-3.5 text-amber-600" /> Featured Showcase Banner (Grand Banner)
+                  </h3>
+                  <p className="text-[11px] text-neutral-500">
+                    Banner hero besar yang membentang penuh di atas galeri kategori arsitektur.
+                  </p>
+                </div>
+                <span className="text-[11px] text-neutral-400 shrink-0">
+                  Bahasa: {locale === 'id' ? 'Indonesia' : 'English'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Badge Koleksi
+                  </label>
+                  <input
+                    type="text"
+                    value={data.gallery_featured_badge}
+                    onChange={(e) => setData('gallery_featured_badge', e.target.value)}
+                    placeholder="SIGNATURE COLLECTION"
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Judul Koleksi Unggulan
+                  </label>
+                  <input
+                    type="text"
+                    value={data.gallery_featured_title}
+                    onChange={(e) => setData('gallery_featured_title', e.target.value)}
+                    placeholder="THE MONACO OUTDOOR SUITE"
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm font-serif text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                  Deskripsi Koleksi
+                </label>
+                <textarea
+                  value={data.gallery_featured_desc}
+                  onChange={(e) => setData('gallery_featured_desc', e.target.value)}
+                  rows={2}
+                  placeholder="Sculptural teak framework paired with weather-resistant quick-dry foam and Italian all-weather textiles."
+                  className="w-full resize-none rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Teks Tombol Aksi (CTA)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.gallery_featured_cta_text}
+                    onChange={(e) => setData('gallery_featured_cta_text', e.target.value)}
+                    placeholder="EXPLORE COLLECTION"
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Link Tombol Aksi (CTA)
+                  </label>
+                  <input
+                    type="text"
+                    value={data.gallery_featured_cta_link}
+                    onChange={(e) => setData('gallery_featured_cta_link', e.target.value)}
+                    placeholder="/shop/products?filter[category]=collections"
+                    className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Banner Image Upload & Mode */}
+              <div className="space-y-3 pt-2 border-t border-neutral-200/80">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-700">
+                    Foto Background Banner Unggulan
+                  </label>
+                  <div className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 shadow-2xs">
+                    <button
+                      type="button"
+                      onClick={() => setGalleryImageMode('upload')}
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                        galleryImageMode === 'upload'
+                          ? 'bg-neutral-900 text-white shadow-2xs'
+                          : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
+                    >
+                      Unggah File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setGalleryImageMode('url')}
+                      className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+                        galleryImageMode === 'url'
+                          ? 'bg-neutral-900 text-white shadow-2xs'
+                          : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
+                    >
+                      Link URL
+                    </button>
+                  </div>
+                </div>
+
+                {galleryImageMode === 'upload' ? (
+                  <div>
+                    <input
+                      ref={galleryFileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleGalleryImageSelect(file);
+                      }}
+                      className="hidden"
+                    />
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setGalleryDragging(true);
+                      }}
+                      onDragLeave={() => setGalleryDragging(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setGalleryDragging(false);
+                        const file = e.dataTransfer.files[0];
+                        if (file) handleGalleryImageSelect(file);
+                      }}
+                      onClick={() => galleryFileInputRef.current?.click()}
+                      className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 text-center transition-all ${
+                        galleryDragging
+                          ? 'border-amber-500 bg-amber-50/50'
+                          : 'border-neutral-200 bg-white hover:border-amber-400 hover:bg-neutral-50/50'
+                      }`}
+                    >
+                      {galleryCompressing ? (
+                        <div className="flex items-center gap-2 text-sm text-amber-600">
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          <span>Mengompres & memproses gambar...</span>
+                        </div>
+                      ) : (
+                        <>
+                          <Upload className="mb-2 h-6 w-6 text-neutral-400" />
+                          <p className="text-sm font-medium text-neutral-700">
+                            Klik atau drag foto banner ke sini
+                          </p>
+                          <p className="mt-1 text-xs text-neutral-400">
+                            Format: PNG, JPG, WEBP (Maksimal 15MB, resolusi lanskap disarankan min. 1920×1080)
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <input
+                      type="url"
+                      value={data.gallery_featured_image}
+                      onChange={(e) => {
+                        setData('gallery_featured_image', e.target.value);
+                        setGalleryFeaturedPreview(e.target.value);
+                      }}
+                      placeholder="https://images.unsplash.com/photo-..."
+                      className="w-full rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-all focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none font-mono"
+                    />
+                    <p className="mt-1 text-[11px] text-neutral-400">
+                      Masukkan URL langsung ke gambar beresolusi tinggi (Unsplash, CDN, atau cloud storage).
+                    </p>
+                  </div>
+                )}
+
+                {/* Live Card Preview */}
+                <div className="space-y-1.5 pt-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                    Live Preview Showcase Banner
+                  </span>
+                  <div className="relative aspect-[16/7] w-full overflow-hidden rounded-lg bg-neutral-950 shadow-md">
+                    <img
+                      src={galleryFeaturedPreview || data.gallery_featured_image}
+                      alt="Banner Preview"
+                      className="h-full w-full object-cover object-center filter brightness-[0.88]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute bottom-4 left-4 right-4 text-white flex items-end justify-between gap-4">
+                      <div className="space-y-1 max-w-xl">
+                        <span className="text-[10px] tracking-[0.25em] uppercase text-neutral-300 font-light block">
+                          {data.gallery_featured_badge || 'SIGNATURE COLLECTION'}
+                        </span>
+                        <h4 className="font-serif text-lg sm:text-2xl font-light tracking-[0.06em] uppercase text-white leading-tight">
+                          {data.gallery_featured_title || 'THE MONACO OUTDOOR SUITE'}
+                        </h4>
+                        <p className="text-[11px] text-neutral-200/90 font-light line-clamp-2 hidden sm:block">
+                          {data.gallery_featured_desc}
+                        </p>
+                      </div>
+                      <span className="shrink-0 px-4 py-1.5 border border-white text-white text-[10px] tracking-[0.2em] uppercase font-medium bg-white/10 backdrop-blur-xs">
+                        {data.gallery_featured_cta_text || 'EXPLORE COLLECTION'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Homepage Gallery Category Selection */}
+            <div className="rounded-lg border border-neutral-200/90 bg-neutral-50/60 p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 pb-3">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-800 flex items-center gap-1.5">
+                    <LayoutGrid className="h-4 w-4 text-amber-600" />
+                    Pilih Kategori Galeri yang Ditampilkan di Beranda
+                  </h3>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                    Centang kategori produk yang ingin dimunculkan pada etalase galeri arsitektur beranda.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 mr-1">
+                    {selectedCategoryIds.length} Dipilih
+                  </span>
+                  <button
+                    type="button"
+                    onClick={selectAllCategories}
+                    className="cursor-pointer rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-100 transition-colors"
+                  >
+                    Pilih Semua
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetToDefaultCategories}
+                    className="cursor-pointer rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 hover:bg-neutral-100 transition-colors"
+                  >
+                    Default (5 Unggulan)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearAllCategories}
+                    className="cursor-pointer rounded-md border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-500 hover:text-red-600 hover:bg-neutral-100 transition-colors"
+                  >
+                    Hapus Semua
+                  </button>
+                </div>
+              </div>
+
+              {/* Informative layout guide */}
+              <div className="rounded-md border border-amber-200/70 bg-amber-50/60 px-3.5 py-2.5 text-[11px] text-amber-900 flex items-start gap-2">
+                <Sparkles className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <p>
+                  <b>Urutan Tampilan:</b> 2 kategori pertama pada daftar terpilih akan otomatis tampil sebagai <b>Dual Showcase</b> (kartu besar berdampingan), dan kategori berikutnya akan tampil dalam <b>Grid Triptych</b> (kolom 3). Anda dapat mengatur urutan menggunakan tombol panah atas/bawah.
                 </p>
               </div>
-              <a
-                href="/admin/categories"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100 transition-colors shrink-0"
-              >
-                Buka Manajemen Kategori <ArrowRight className="h-3 w-3" />
-              </a>
+
+              {/* Selected Categories Order Bar (Chips with reorder controls) */}
+              {selectedCategoryIds.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600">
+                    Urutan Tampilan Saat Ini ({selectedCategoryIds.length} Kategori)
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCategoryIds.map((id, index) => {
+                      const cat = availableCategories.find((c) => c.id === id);
+                      if (!cat) return null;
+                      const isTopTwo = index < 2;
+                      return (
+                        <div
+                          key={id}
+                          className={cn(
+                            'flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs transition-all shadow-2xs',
+                            isTopTwo
+                              ? 'border-amber-300 bg-amber-50 text-amber-950 font-medium'
+                              : 'border-neutral-200 bg-white text-neutral-800',
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              'flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold',
+                              isTopTwo
+                                ? 'bg-amber-600 text-white'
+                                : 'bg-neutral-200 text-neutral-700',
+                            )}
+                          >
+                            {index + 1}
+                          </span>
+                          <span className="truncate max-w-[140px]">{cat.name}</span>
+                          <span className="text-[10px] text-neutral-400">
+                            {isTopTwo ? '(Dual)' : '(Grid)'}
+                          </span>
+                          <div className="flex items-center gap-0.5 ml-1 border-l border-neutral-200/70 pl-1.5">
+                            <button
+                              type="button"
+                              disabled={index === 0}
+                              onClick={() => moveCategoryOrder(index, 'up')}
+                              className="cursor-pointer p-0.5 text-neutral-400 hover:text-neutral-900 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Pindah ke Atas"
+                            >
+                              <ArrowUp className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={index === selectedCategoryIds.length - 1}
+                              onClick={() => moveCategoryOrder(index, 'down')}
+                              className="cursor-pointer p-0.5 text-neutral-400 hover:text-neutral-900 disabled:opacity-30 disabled:cursor-not-allowed"
+                              title="Pindah ke Bawah"
+                            >
+                              <ArrowDown className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleCategory(id)}
+                              className="cursor-pointer p-0.5 text-neutral-400 hover:text-red-600 ml-0.5"
+                              title="Hapus dari Beranda"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* All Available Categories Grid */}
+              <div className="space-y-2 pt-2">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-600">
+                  Katalog Kategori Tersedia (Klik untuk Memilih / Mengabaikan)
+                </label>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {availableCategories.map((cat) => {
+                    const isSelected = selectedCategoryIds.includes(cat.id);
+                    const selectedIndex = selectedCategoryIds.indexOf(cat.id);
+                    const fallbackImg =
+                      cat.image_url ||
+                      'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?q=80&w=600&auto=format&fit=crop';
+
+                    return (
+                      <div
+                        key={cat.id}
+                        onClick={() => toggleCategory(cat.id)}
+                        className={cn(
+                          'group relative flex cursor-pointer flex-col overflow-hidden rounded-lg border p-2.5 transition-all select-none',
+                          isSelected
+                            ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-500/20 shadow-sm'
+                            : 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50/60',
+                        )}
+                      >
+                        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-neutral-100 mb-2">
+                          <img
+                            src={fallbackImg}
+                            alt={cat.name}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="absolute top-1.5 right-1.5">
+                            <span
+                              className={cn(
+                                'flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold transition-all shadow-xs',
+                                isSelected
+                                  ? 'bg-amber-600 text-white'
+                                  : 'bg-white/90 text-neutral-400 border border-neutral-300',
+                              )}
+                            >
+                              {isSelected ? <Check className="h-3 w-3 stroke-[3]" /> : ''}
+                            </span>
+                          </div>
+                          {isSelected && (
+                            <div className="absolute bottom-1.5 left-1.5">
+                              <span className="rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-semibold text-white uppercase tracking-wider">
+                                #{selectedIndex + 1} {selectedIndex < 2 ? 'Dual' : 'Grid'}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="truncate text-xs font-semibold text-neutral-900">
+                            {cat.name}
+                          </h4>
+                          <p className="truncate text-[10px] text-neutral-400 font-mono">
+                            /{cat.slug}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Direct Link to Category Management */}
+              <div className="flex items-center justify-between border-t border-neutral-200/80 pt-3">
+                <span className="text-[11px] text-neutral-500">
+                  Ingin mengubah foto atau nama kategori?
+                </span>
+                <a
+                  href="/admin/categories"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-900 transition-colors"
+                >
+                  Buka Manajemen Kategori <ArrowRight className="h-3 w-3" />
+                </a>
+              </div>
             </div>
 
             {/* Background Setting */}
@@ -1601,6 +2206,87 @@ export default function HomepageSettings({
                   }
                   aria-label="Toggle Manifesto visibility"
                 />
+              </div>
+            </div>
+
+            {/* Form Fields: Badge, Title/Quote, Description */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-700 flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5 text-purple-600" /> Konten Teks & Filosofi Manifesto
+                </h3>
+                <span className="text-[11px] text-neutral-400">
+                  Bahasa: {locale === 'id' ? 'Indonesia' : 'English'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Sub-Badge / Kategori Tag
+                  </label>
+                  <input
+                    type="text"
+                    value={data.manifesto_badge}
+                    onChange={(e) => setData('manifesto_badge', e.target.value)}
+                    placeholder="THE VITRUVIAN PRINCIPLES"
+                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2.5 text-sm text-neutral-900 transition-all focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-neutral-400">
+                    Teks kecil di atas kutipan (huruf kapital / tracking lebar).
+                  </p>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Kutipan Utama / Judul Filosofi
+                  </label>
+                  <input
+                    type="text"
+                    value={data.manifesto_title}
+                    onChange={(e) => setData('manifesto_title', e.target.value)}
+                    placeholder="“There are pieces that furnish a space, and pieces that define it.”"
+                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2.5 text-sm font-serif text-neutral-900 transition-all focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-neutral-400">
+                    Pernyataan arsitektural utama yang ditampilkan dengan tipografi serif besar.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Paragraf Deskripsi Filosofi
+                  </label>
+                  <textarea
+                    value={data.manifesto_description}
+                    onChange={(e) => setData('manifesto_description', e.target.value)}
+                    rows={3}
+                    placeholder="Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java."
+                    className="w-full resize-none rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2.5 text-sm text-neutral-900 transition-all focus:border-purple-500 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-neutral-400">
+                    Penjelasan mendalam tentang dedikasi proporsi, material, dan pengerjaan tangan pengrajin.
+                  </p>
+                </div>
+              </div>
+
+              {/* Live Editorial Card Preview */}
+              <div className="space-y-1.5 pt-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                  Live Preview Konten Manifesto
+                </span>
+                <div className="rounded-xl border border-neutral-200/90 bg-[#f6f5f3] p-8 text-center space-y-4 shadow-inner">
+                  <span className="text-[10px] tracking-[0.35em] uppercase text-neutral-500 font-light block">
+                    {data.manifesto_badge || 'THE VITRUVIAN PRINCIPLES'}
+                  </span>
+                  <blockquote className="font-serif text-xl sm:text-2xl font-light tracking-[0.04em] text-neutral-900 leading-snug max-w-xl mx-auto">
+                    {data.manifesto_title || '“There are pieces that furnish a space, and pieces that define it.”'}
+                  </blockquote>
+                  <div className="w-10 h-[1px] bg-neutral-400 mx-auto" />
+                  <p className="text-xs tracking-[0.08em] font-light uppercase text-neutral-600 max-w-lg mx-auto leading-relaxed">
+                    {data.manifesto_description || 'Balance, Symmetry and Perfect Proportion. We curate collections conceived by master designers and brought to life by generational artisans in central Java.'}
+                  </p>
+                </div>
               </div>
             </div>
 
