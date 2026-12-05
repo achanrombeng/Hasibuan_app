@@ -68,6 +68,10 @@ export default function Contact() {
   const hasAnyLocation = showShowroom || showFactory;
   const isSingleLocation =
     (showShowroom && !showFactory) || (!showShowroom && showFactory);
+  const sectionContainerWidthClass =
+    hasAnyLocation && !isSingleLocation
+      ? 'max-w-6xl xl:max-w-7xl'
+      : 'max-w-5xl lg:max-w-6xl';
 
   return (
     <>
@@ -115,11 +119,9 @@ export default function Contact() {
               </div>
 
               <div
-                className={`grid gap-8 ${
-                  adminCards.length > 1
-                    ? 'max-w-5xl sm:grid-cols-2'
-                    : 'max-w-xl'
-                } mx-auto`}
+                className={`mx-auto grid gap-8 ${sectionContainerWidthClass} ${
+                  adminCards.length > 1 ? 'sm:grid-cols-2' : ''
+                }`}
               >
                 {adminCards.map((admin, i) => (
                   <div
@@ -140,7 +142,13 @@ export default function Contact() {
                       </span>
                     </div>
 
-                    <div className="space-y-4 border-t border-neutral-200/80 pt-6">
+                    <div
+                      className={`border-t border-neutral-200/80 pt-6 ${
+                        adminCards.length === 1
+                          ? 'grid grid-cols-1 gap-6 sm:grid-cols-2'
+                          : 'space-y-4'
+                      }`}
+                    >
                       {/* Phone */}
                       {admin.phone ? (
                         <div className="flex items-center gap-3 text-xs">
@@ -221,8 +229,8 @@ export default function Contact() {
                 <div
                   className={
                     isSingleLocation
-                      ? 'mx-auto max-w-5xl lg:max-w-6xl'
-                      : 'mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-2 xl:max-w-7xl'
+                      ? `mx-auto ${sectionContainerWidthClass}`
+                      : `mx-auto grid ${sectionContainerWidthClass} grid-cols-1 gap-10 lg:grid-cols-2`
                   }
                 >
                   {/* Left: Showroom Map Card */}
