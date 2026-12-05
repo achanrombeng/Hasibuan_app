@@ -12,7 +12,6 @@ import {
   Package,
   PanelBottom,
   Phone,
-  Settings,
   Star,
   Store,
   UserCog,
@@ -35,6 +34,12 @@ const mainNavItems: NavItem[] = [
     titleKey: 'admin.sidebar.dashboard',
     href: '/admin',
     icon: LayoutDashboard,
+  },
+  {
+    titleKey: 'admin.sidebar.products',
+    href: '/admin/products',
+    icon: Package,
+    permission: 'view products',
   },
   {
     titleKey: 'admin.sidebar.categories',
@@ -94,21 +99,10 @@ const settingsNavItems: NavItem[] = [
     permission: 'manage settings',
   },
   {
-    titleKey: 'admin.sidebar.page_products',
-    href: '/admin/products',
-    icon: Package,
-    permission: 'view products',
-  },
-  {
     titleKey: 'admin.sidebar.page_blog',
     href: '/admin/articles',
     icon: FileText,
     permission: 'view articles',
-  },
-  {
-    titleKey: 'admin.sidebar.page_dealer',
-    href: '/admin/dealer-inquiries',
-    icon: Briefcase,
   },
   {
     titleKey: 'admin.sidebar.page_contacts',
@@ -177,9 +171,7 @@ export default function AdminSidebar({
   const { t } = useTranslation();
 
   const renderNavItem = (item: NavItem, isMobile: boolean) => {
-    const isDealerInquiries =
-      item.href === '/admin/dealer-inquiries' ||
-      item.titleKey === 'admin.sidebar.page_dealer';
+    const isDealerInquiries = item.href === '/admin/dealer-inquiries';
     const hasNewInquiries =
       isDealerInquiries && (newDealerInquiriesCount ?? 0) > 0;
 
@@ -266,7 +258,7 @@ export default function AdminSidebar({
           <button
             onClick={() => setCollapsed(!collapsed)}
             className={cn(
-              'rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white cursor-pointer',
+              'cursor-pointer rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white',
               collapsed && 'mx-auto',
             )}
           >
