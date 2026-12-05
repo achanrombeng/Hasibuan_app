@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\DealerInquiry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,12 +16,13 @@ class DealerInquiryController extends Controller
 {
     public function index(Request $request): Response
     {
+        $perPage = max(1, min($request->integer('per_page', 20), 100));
         $query = DealerInquiry::query();
 
         if ($request->filled('search')) {
-            $search = mb_strtolower((string) $request->input('search'));
+            $search = mb_strtolower(trim((string) $request->input('search')), 'UTF-8');
             $like = "%{$search}%";
-            $query->where(function ($q) use ($like) {
+            $query->where(function (Builder $q) use ($like) {
                 $q->whereRaw('LOWER(name) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(email) LIKE ?', [$like])
                     ->orWhereRaw('LOWER(phone) LIKE ?', [$like])
@@ -32,7 +34,10 @@ class DealerInquiryController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        $inquiries = $query->latest()->paginate(15)->withQueryString();
+        $inquiries = $query->latest()
+            ->paginate($perPage)
+            ->onEachSide(1)
+            ->withQueryString();
 
         $stats = [
             'total' => DealerInquiry::count(),

@@ -18,19 +18,21 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Maximize2,
   MessageCircle,
   Minus,
   Plus,
+  RotateCcw,
   Sparkles,
   Star,
   Truck,
   X,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Props {
   product: ApiProduct;
@@ -205,14 +207,17 @@ export default function ProductShow({
         </div>
 
         {/* RH Fullscreen Editorial Lightbox */}
-        <RHZoomModal
-          isOpen={isZoomed}
-          onClose={() => setIsZoomed(false)}
-          images={images}
-          currentIndex={selectedImageIndex}
-          setCurrentIndex={setSelectedImageIndex}
-          productTitle={product.name}
-        />
+        <AnimatePresence>
+          {isZoomed && (
+            <RHZoomModal
+              onClose={() => setIsZoomed(false)}
+              images={images}
+              currentIndex={selectedImageIndex}
+              setCurrentIndex={setSelectedImageIndex}
+              productTitle={product.name}
+            />
+          )}
+        </AnimatePresence>
       </ShopLayout>
     </>
   );
@@ -232,11 +237,8 @@ function RHBreadcrumb({ product }: { product: ApiProduct }) {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200/60 pb-5">
-      <nav className="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] font-light tracking-[0.25em] uppercase text-neutral-400">
-        <Link
-          href="/shop"
-          className="transition-colors hover:text-neutral-900"
-        >
+      <nav className="flex flex-wrap items-center gap-2 text-[10px] font-light tracking-[0.25em] text-neutral-400 uppercase sm:text-[11px]">
+        <Link href="/shop" className="transition-colors hover:text-neutral-900">
           Home
         </Link>
         <span className="text-neutral-300">/</span>
@@ -266,7 +268,7 @@ function RHBreadcrumb({ product }: { product: ApiProduct }) {
       <button
         type="button"
         onClick={handleBack}
-        className="group inline-flex cursor-pointer items-center gap-2 text-[11px] font-light tracking-[0.2em] uppercase text-neutral-500 transition-colors hover:text-neutral-950"
+        className="group inline-flex cursor-pointer items-center gap-2 text-[11px] font-light tracking-[0.2em] text-neutral-500 uppercase transition-colors hover:text-neutral-950"
       >
         <ArrowLeft
           size={13}
@@ -332,7 +334,7 @@ function RHGallery({
       <div className="relative flex-1">
         <div
           className={cn(
-            'group relative flex aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/3] xl:aspect-[16/12] w-full items-center justify-center overflow-hidden border border-neutral-200/90 bg-white p-6 sm:p-10 shadow-xs transition-all duration-300',
+            'group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border border-neutral-200/90 bg-white p-6 shadow-xs transition-all duration-300 sm:aspect-[16/11] sm:p-10 lg:aspect-[4/3] xl:aspect-[16/12]',
             hasImages ? 'cursor-zoom-in' : '',
           )}
           onClick={hasImages ? onZoom : undefined}
@@ -361,12 +363,14 @@ function RHGallery({
 
           {/* Top Indicators: Image Counter & Provenance Badge */}
           <div className="pointer-events-none absolute top-4 right-4 left-4 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 border border-neutral-200 bg-white/95 px-3 py-1 font-mono text-[10px] tracking-[0.2em] uppercase text-neutral-700 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 border border-neutral-200 bg-white/95 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-neutral-700 uppercase backdrop-blur-sm">
               <Sparkles size={11} className="text-neutral-500" />
               <span>
                 {product.is_featured
                   ? 'Featured Product'
-                  : product.material || product.category?.name || 'Handcrafted Design'}
+                  : product.material ||
+                    product.category?.name ||
+                    'Handcrafted Design'}
               </span>
             </span>
 
@@ -386,7 +390,7 @@ function RHGallery({
                   e.stopPropagation();
                   onZoom();
                 }}
-                className="pointer-events-auto inline-flex items-center gap-2 border border-neutral-200 bg-white/95 px-3.5 py-1.5 text-[10px] font-light tracking-[0.25em] uppercase text-neutral-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white"
+                className="pointer-events-auto inline-flex items-center gap-2 border border-neutral-200 bg-white/95 px-3.5 py-1.5 text-[10px] font-light tracking-[0.25em] text-neutral-800 uppercase shadow-xs backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white"
               >
                 <Maximize2 size={12} />
                 <span>Expand View</span>
@@ -456,9 +460,16 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
   const height = product.dimensions?.height ?? product.height;
 
   // Dynamic Swatch Texture based on color/material
-  const getSwatchGradient = (color?: string | null, material?: string | null) => {
+  const getSwatchGradient = (
+    color?: string | null,
+    material?: string | null,
+  ) => {
     const text = `${color || ''} ${material || ''}`.toLowerCase();
-    if (text.includes('black') || text.includes('hitam') || text.includes('charcoal')) {
+    if (
+      text.includes('black') ||
+      text.includes('hitam') ||
+      text.includes('charcoal')
+    ) {
       return 'radial-gradient(circle, #333333 20%, #111111 80%)';
     }
     if (text.includes('white') || text.includes('putih')) {
@@ -467,29 +478,31 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
     if (text.includes('rattan') || text.includes('rotan')) {
       return 'radial-gradient(circle, #ebd6be 20%, #cca984 80%)';
     }
-    if (text.includes('walnut') || text.includes('dark brown') || text.includes('coklat')) {
+    if (
+      text.includes('walnut') ||
+      text.includes('dark brown') ||
+      text.includes('coklat')
+    ) {
       return 'radial-gradient(circle, #6a4b35 20%, #3a2517 80%)';
     }
     return 'radial-gradient(circle, #e3ba8f 20%, #c49666 80%)';
   };
 
   return (
-    <div className="flex flex-col space-y-6 border border-neutral-200/90 bg-white p-7 sm:p-9 shadow-xs">
+    <div className="flex flex-col space-y-6 border border-neutral-200/90 bg-white p-7 shadow-xs sm:p-9">
       {/* 1. Collection Header & Model Identity */}
       <div className="space-y-2 border-b border-neutral-200/70 pb-5">
-        <div className="flex items-center justify-between text-[10px] font-light tracking-[0.3em] uppercase text-neutral-400">
-          <span>
-            {product.category?.name || 'Exclusive Living Collection'}
-          </span>
+        <div className="flex items-center justify-between text-[10px] font-light tracking-[0.3em] text-neutral-400 uppercase">
+          <span>{product.category?.name || 'Exclusive Living Collection'}</span>
           {product.sku && <span>ITEM # {product.sku}</span>}
         </div>
 
         {/* Stately Serif Title */}
-        <h1 className="font-serif text-3xl sm:text-4xl lg:text-[38px] font-light tracking-[0.04em] uppercase text-neutral-900 leading-[1.14]">
+        <h1 className="font-serif text-3xl leading-[1.14] font-light tracking-[0.04em] text-neutral-900 uppercase sm:text-4xl lg:text-[38px]">
           {product.name}
         </h1>
 
-        <p className="text-[11px] font-light tracking-[0.2em] uppercase text-neutral-500">
+        <p className="text-[11px] font-light tracking-[0.2em] text-neutral-500 uppercase">
           {product.material
             ? `Handcrafted • ${product.material}`
             : product.category?.name
@@ -503,17 +516,21 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
             <span
               className={cn(
                 'absolute inline-flex h-full w-full animate-ping rounded-full opacity-75',
-                product.is_in_stock === false ? 'bg-amber-400' : 'bg-emerald-400',
+                product.is_in_stock === false
+                  ? 'bg-amber-400'
+                  : 'bg-emerald-400',
               )}
             />
             <span
               className={cn(
                 'relative inline-flex h-2 w-2 rounded-full',
-                product.is_in_stock === false ? 'bg-amber-600' : 'bg-emerald-600',
+                product.is_in_stock === false
+                  ? 'bg-amber-600'
+                  : 'bg-emerald-600',
               )}
             />
           </span>
-          <span className="text-[11px] font-medium tracking-[0.18em] uppercase text-neutral-800">
+          <span className="text-[11px] font-medium tracking-[0.18em] text-neutral-800 uppercase">
             {product.is_in_stock === false
               ? 'Out of Stock • Made to Order Inquiries Welcome'
               : 'In Stock & Ready for Immediate Delivery'}
@@ -523,7 +540,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
 
       {/* 2. Short Narrative Description */}
       {product.short_description && (
-        <p className="text-xs sm:text-sm leading-relaxed font-light text-neutral-600">
+        <p className="text-xs leading-relaxed font-light text-neutral-600 sm:text-sm">
           {product.short_description}
         </p>
       )}
@@ -543,7 +560,10 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
             <div
               className="h-8 w-8 shrink-0 border border-neutral-300 bg-cover bg-center shadow-2xs"
               style={{
-                backgroundImage: getSwatchGradient(product.color, product.material),
+                backgroundImage: getSwatchGradient(
+                  product.color,
+                  product.material,
+                ),
               }}
             />
             <div className="flex-1 text-left">
@@ -554,7 +574,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
                 {product.material || 'Solid Architectural Timber'}
               </span>
             </div>
-            <Check size={14} className="text-neutral-950 shrink-0" />
+            <Check size={14} className="shrink-0 text-neutral-950" />
           </div>
         </div>
       </div>
@@ -562,8 +582,10 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
       {/* 4. Dimensions Selector Card */}
       <div className="space-y-2 border-t border-neutral-200/60 pt-4">
         <div className="flex items-center justify-between text-[11px] tracking-[0.15em] uppercase">
-          <span className="font-light text-neutral-500">Scale &amp; Proportions:</span>
-          <span className="font-medium text-neutral-900 font-mono text-[11px]">
+          <span className="font-light text-neutral-500">
+            Scale &amp; Proportions:
+          </span>
+          <span className="font-mono text-[11px] font-medium text-neutral-900">
             {length && width && height
               ? `${length}L × ${width}W × ${height}H cm`
               : 'Standard Scale'}
@@ -604,7 +626,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex w-full items-center justify-center gap-3 border border-neutral-950 bg-neutral-950 py-4 px-6 text-center text-xs font-light tracking-[0.25em] uppercase text-white transition-all duration-300 hover:bg-neutral-800 active:scale-[0.99]"
+          className="group flex w-full items-center justify-center gap-3 border border-neutral-950 bg-neutral-950 px-6 py-4 text-center text-xs font-light tracking-[0.25em] text-white uppercase transition-all duration-300 hover:bg-neutral-800 active:scale-[0.99]"
         >
           <MessageCircle size={15} />
           <span>Inquire with Design Concierge</span>
@@ -659,7 +681,10 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
         if (v) {
           specList.push({
             label: k,
-            value: typeof v === 'object' ? String((v as any).value || '') : String(v),
+            value:
+              typeof v === 'object'
+                ? String((v as any).value || '')
+                : String(v),
           });
         }
       });
@@ -667,7 +692,9 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
   }
 
   // Fallbacks if not already covered in specifications
-  const hasMaterial = specList.some((s) => /material|kayu|bahan/i.test(s.label));
+  const hasMaterial = specList.some((s) =>
+    /material|kayu|bahan/i.test(s.label),
+  );
   if (!hasMaterial && product.material) {
     specList.push({ label: 'Primary Material', value: product.material });
   }
@@ -676,8 +703,6 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
   if (!hasColor && product.color) {
     specList.push({ label: 'Finish / Color', value: product.color });
   }
-
-
 
   return (
     <div className="space-y-0 divide-y divide-neutral-200/80 border-b border-neutral-200/80">
@@ -692,7 +717,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
             <span className="font-mono text-xs tracking-widest text-neutral-400">
               01
             </span>
-            <h3 className="font-serif text-xl sm:text-2xl font-light tracking-[0.06em] uppercase text-neutral-900">
+            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
               Details &amp; Craftsmanship
             </h3>
           </div>
@@ -711,7 +736,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               className="overflow-hidden"
             >
               <div className="pt-6 sm:pt-8">
-                <div className="max-w-4xl space-y-4 text-xs sm:text-sm leading-relaxed font-light text-neutral-700">
+                <div className="max-w-4xl space-y-4 text-xs leading-relaxed font-light text-neutral-700 sm:text-sm">
                   {product.description ? (
                     <div
                       className="prose prose-neutral max-w-none whitespace-pre-line text-neutral-700"
@@ -743,7 +768,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
             <span className="font-mono text-xs tracking-widest text-neutral-400">
               02
             </span>
-            <h3 className="font-serif text-xl sm:text-2xl font-light tracking-[0.06em] uppercase text-neutral-900">
+            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
               Dimensions &amp; Specifications
             </h3>
           </div>
@@ -763,7 +788,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
             >
               <div className="space-y-6 pt-6 sm:pt-8">
                 {/* 4-Item Dimension Header Grid */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono text-xs">
+                <div className="grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-4">
                   <div className="border border-neutral-200 bg-white p-4 text-center">
                     <span className="block text-[10px] tracking-widest text-neutral-400 uppercase">
                       Length (Panjang)
@@ -839,7 +864,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
             <span className="font-mono text-xs tracking-widest text-neutral-400">
               03
             </span>
-            <h3 className="font-serif text-xl sm:text-2xl font-light tracking-[0.06em] uppercase text-neutral-900">
+            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
               Care &amp; Enduring Maintenance
             </h3>
           </div>
@@ -857,14 +882,15 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="grid grid-cols-1 gap-6 pt-6 sm:pt-8 md:grid-cols-3 text-xs leading-relaxed font-light text-neutral-600">
+              <div className="grid grid-cols-1 gap-6 pt-6 text-xs leading-relaxed font-light text-neutral-600 sm:pt-8 md:grid-cols-3">
                 <div className="border border-neutral-200/80 bg-white p-5">
                   <h4 className="font-semibold tracking-wider text-neutral-900 uppercase">
                     Daily Dusting &amp; Wipe
                   </h4>
                   <p className="mt-2 text-neutral-500">
-                    Gently wipe along the grain with a clean, lint-free microfiber
-                    cloth. Avoid harsh abrasive cleaners or petroleum solvents.
+                    Gently wipe along the grain with a clean, lint-free
+                    microfiber cloth. Avoid harsh abrasive cleaners or petroleum
+                    solvents.
                   </p>
                 </div>
                 <div className="border border-neutral-200/80 bg-white p-5">
@@ -872,9 +898,9 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
                     Material Preservation
                   </h4>
                   <p className="mt-2 text-neutral-500">
-                    Crafted with {product.material || 'premium materials'}. Over time,
-                    natural materials gracefully deepen in character, embodying authentic
-                    organic warmth.
+                    Crafted with {product.material || 'premium materials'}. Over
+                    time, natural materials gracefully deepen in character,
+                    embodying authentic organic warmth.
                   </p>
                 </div>
                 <div className="border border-neutral-200/80 bg-white p-5">
@@ -904,7 +930,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
             <span className="font-mono text-xs tracking-widest text-neutral-400">
               04
             </span>
-            <h3 className="font-serif text-xl sm:text-2xl font-light tracking-[0.06em] uppercase text-neutral-900">
+            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
               Delivery &amp; Crated Packaging
             </h3>
           </div>
@@ -922,15 +948,20 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="pt-6 sm:pt-8 space-y-4 text-xs leading-relaxed font-light text-neutral-600">
+              <div className="space-y-4 pt-6 text-xs leading-relaxed font-light text-neutral-600 sm:pt-8">
                 <div className="flex items-start gap-3">
-                  <Truck size={18} className="mt-0.5 text-neutral-900 shrink-0" />
+                  <Truck
+                    size={18}
+                    className="mt-0.5 shrink-0 text-neutral-900"
+                  />
                   <div>
                     <h4 className="font-semibold tracking-wider text-neutral-900 uppercase">
                       Fully Assembled Crated Freight Delivery
                     </h4>
                     <p className="mt-1 text-neutral-500">
-                      Shipped in custom shock-absorbing export wooden crates to safeguard corners and surfaces during transit. Arrives fully assembled and ready for placement.
+                      Shipped in custom shock-absorbing export wooden crates to
+                      safeguard corners and surfaces during transit. Arrives
+                      fully assembled and ready for placement.
                     </p>
                   </div>
                 </div>
@@ -956,12 +987,15 @@ function RHCollectionBundleSection({
   if (!linkedProducts || linkedProducts.length === 0) return null;
 
   return (
-    <section id="collection-items" className="mb-20 border-t border-neutral-200/80 pt-16">
-      <div className="mb-10 text-center max-w-2xl mx-auto space-y-2">
-        <span className="text-[10px] font-light tracking-[0.35em] uppercase text-neutral-400">
+    <section
+      id="collection-items"
+      className="mb-20 border-t border-neutral-200/80 pt-16"
+    >
+      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
+        <span className="text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase">
           The Curated Suite
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-[0.06em] uppercase text-neutral-900">
+        <h2 className="font-serif text-2xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
           Pieces in the {collectionName}
         </h2>
         <p className="text-xs font-light text-neutral-500">
@@ -1000,14 +1034,14 @@ function RHCollectionBundleSection({
                 )}
               </Link>
 
-              <div className="p-5 flex flex-1 flex-col justify-between">
+              <div className="flex flex-1 flex-col justify-between p-5">
                 <div>
                   <span className="font-mono text-[9px] tracking-wider text-neutral-400 uppercase">
                     ITEM #{item.sku || '-'}
                   </span>
                   <Link
                     href={`/shop/products/${item.slug}`}
-                    className="mt-1 block font-serif text-base font-normal uppercase tracking-wide text-neutral-900 transition-colors hover:text-neutral-600"
+                    className="mt-1 block font-serif text-base font-normal tracking-wide text-neutral-900 uppercase transition-colors hover:text-neutral-600"
                   >
                     {item.name}
                   </Link>
@@ -1021,7 +1055,7 @@ function RHCollectionBundleSection({
                 <div className="mt-4 border-t border-neutral-100 pt-3">
                   <Link
                     href={`/shop/products/${item.slug}`}
-                    className="inline-flex items-center gap-1 text-[10px] font-light tracking-[0.2em] uppercase text-neutral-900 hover:underline"
+                    className="inline-flex items-center gap-1 text-[10px] font-light tracking-[0.2em] text-neutral-900 uppercase hover:underline"
                   >
                     <span>View Specifications</span>
                     <ArrowRight size={11} />
@@ -1042,11 +1076,11 @@ function RHCollectionBundleSection({
 function RHRelatedProducts({ products }: { products: ApiProduct[] }) {
   return (
     <section className="mb-20 border-t border-neutral-200/80 pt-16">
-      <div className="mb-10 text-center max-w-2xl mx-auto space-y-2">
-        <span className="text-[10px] font-light tracking-[0.35em] uppercase text-neutral-400">
+      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
+        <span className="text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase">
           Curated Harmonies
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-[0.06em] uppercase text-neutral-900">
+        <h2 className="font-serif text-2xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
           Complementary Pieces
         </h2>
         <p className="text-xs font-light text-neutral-500">
@@ -1106,18 +1140,18 @@ function RHCustomerReviews({
 
   return (
     <section className="mb-20 border-t border-neutral-200/80 pt-16">
-      <div className="mb-10 text-center max-w-2xl mx-auto space-y-2">
-        <span className="text-[10px] font-light tracking-[0.35em] uppercase text-neutral-400">
+      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
+        <span className="text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase">
           Patron Experiences
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl font-light tracking-[0.06em] uppercase text-neutral-900">
+        <h2 className="font-serif text-2xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
           Client Reflections
         </h2>
       </div>
 
       <div className="grid gap-10 md:grid-cols-3">
         {/* Rating Summary Column */}
-        <div className="border border-neutral-200/90 bg-white p-6 sm:p-8 text-center space-y-4">
+        <div className="space-y-4 border border-neutral-200/90 bg-white p-6 text-center sm:p-8">
           <span className="font-serif text-5xl font-light text-neutral-900">
             {averageRating ? averageRating.toFixed(1) : '5.0'}
           </span>
@@ -1144,7 +1178,7 @@ function RHCustomerReviews({
                 <span className="w-4 font-mono text-[10px] text-neutral-400">
                   {rating}
                 </span>
-                <div className="h-1 flex-1 bg-neutral-100 overflow-hidden">
+                <div className="h-1 flex-1 overflow-hidden bg-neutral-100">
                   <div
                     className="h-full bg-neutral-950"
                     style={{ width: `${percentage}%` }}
@@ -1165,10 +1199,10 @@ function RHCustomerReviews({
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="border border-neutral-200/80 bg-white p-6 space-y-3"
+              className="space-y-3 border border-neutral-200/80 bg-white p-6"
             >
               <div className="flex items-center justify-between">
-                <span className="font-serif text-base font-normal uppercase text-neutral-900">
+                <span className="font-serif text-base font-normal text-neutral-900 uppercase">
                   {rev.user?.name || 'Verified Patron'}
                 </span>
                 <div className="flex gap-0.5">
@@ -1185,7 +1219,7 @@ function RHCustomerReviews({
                   ))}
                 </div>
               </div>
-              <p className="text-xs sm:text-sm font-light leading-relaxed text-neutral-700">
+              <p className="text-xs leading-relaxed font-light text-neutral-700 sm:text-sm">
                 &ldquo;{rev.comment}&rdquo;
               </p>
               <span className="block font-mono text-[10px] text-neutral-400">
@@ -1272,10 +1306,12 @@ function RHReviewForm({
   if (!auth.user) {
     return (
       <div className="mt-6 border-t border-neutral-200/60 pt-4 text-center text-xs font-light text-neutral-500">
-        <p className="mb-2">Sign in to share your experience with this design.</p>
+        <p className="mb-2">
+          Sign in to share your experience with this design.
+        </p>
         <Link
           href="/login"
-          className="inline-block border border-neutral-950 px-4 py-2 text-[10px] font-medium tracking-[0.2em] uppercase text-neutral-950 transition-colors hover:bg-neutral-950 hover:text-white"
+          className="inline-block border border-neutral-950 px-4 py-2 text-[10px] font-medium tracking-[0.2em] text-neutral-950 uppercase transition-colors hover:bg-neutral-950 hover:text-white"
         >
           Sign In
         </Link>
@@ -1284,7 +1320,7 @@ function RHReviewForm({
   }
 
   return (
-    <div className="mt-6 border-t border-neutral-200/60 pt-4 text-left space-y-3">
+    <div className="mt-6 space-y-3 border-t border-neutral-200/60 pt-4 text-left">
       <h4 className="text-[10px] font-semibold tracking-widest text-neutral-900 uppercase">
         {existingReview ? 'Update Reflection' : 'Write a Reflection'}
       </h4>
@@ -1332,7 +1368,7 @@ function RHReviewForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full border border-neutral-950 bg-neutral-950 py-2.5 text-[10px] font-medium tracking-[0.2em] uppercase text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
+          className="w-full border border-neutral-950 bg-neutral-950 py-2.5 text-[10px] font-medium tracking-[0.2em] text-white uppercase transition-colors hover:bg-neutral-800 disabled:opacity-50"
         >
           {isSubmitting ? 'Recording...' : 'Submit Reflection'}
         </button>
@@ -1345,7 +1381,6 @@ function RHReviewForm({
 // 9. RH FULLSCREEN EDITORIAL LIGHTBOX
 // ============================================================================
 interface RHZoomModalProps {
-  isOpen: boolean;
   onClose: () => void;
   images: ProductImage[];
   currentIndex: number;
@@ -1353,90 +1388,335 @@ interface RHZoomModalProps {
   productTitle: string;
 }
 
+const MIN_LIGHTBOX_ZOOM = 1;
+const MAX_LIGHTBOX_ZOOM = 3;
+const LIGHTBOX_ZOOM_STEP = 0.5;
+
 function RHZoomModal({
-  isOpen,
   onClose,
   images,
   currentIndex,
   setCurrentIndex,
   productTitle,
 }: RHZoomModalProps) {
-  if (!isOpen) return null;
+  const [zoom, setZoom] = useState(MIN_LIGHTBOX_ZOOM);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
+  const dragStartRef = useRef<{
+    pointerX: number;
+    pointerY: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
+  const didDragRef = useRef(false);
+
+  const clampPan = (nextX: number, nextY: number, scale: number) => {
+    if (scale <= MIN_LIGHTBOX_ZOOM) {
+      return { x: 0, y: 0 };
+    }
+
+    const frame = frameRef.current;
+    const img = imageRef.current;
+    if (!frame || !img) {
+      return { x: nextX, y: nextY };
+    }
+
+    const maxX = Math.max(0, (img.offsetWidth * scale - frame.clientWidth) / 2);
+    const maxY = Math.max(
+      0,
+      (img.offsetHeight * scale - frame.clientHeight) / 2,
+    );
+
+    return {
+      x: Math.min(maxX, Math.max(-maxX, nextX)),
+      y: Math.min(maxY, Math.max(-maxY, nextY)),
+    };
+  };
+
+  const applyZoom = (nextZoom: number) => {
+    const clampedZoom = Math.min(
+      MAX_LIGHTBOX_ZOOM,
+      Math.max(MIN_LIGHTBOX_ZOOM, Number(nextZoom.toFixed(2))),
+    );
+    setZoom(clampedZoom);
+    setPan((prev) => clampPan(prev.x, prev.y, clampedZoom));
+  };
+
+  const resetZoom = () => {
+    setZoom(MIN_LIGHTBOX_ZOOM);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const goToPrevious = () => {
+    resetZoom();
+    setCurrentIndex(currentIndex > 0 ? currentIndex - 1 : images.length - 1);
+  };
+
+  const goToNext = () => {
+    resetZoom();
+    setCurrentIndex(currentIndex < images.length - 1 ? currentIndex + 1 : 0);
+  };
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowLeft' && images.length > 1) {
+        setZoom(MIN_LIGHTBOX_ZOOM);
+        setPan({ x: 0, y: 0 });
+        setCurrentIndex(
+          currentIndex > 0 ? currentIndex - 1 : images.length - 1,
+        );
+      } else if (e.key === 'ArrowRight' && images.length > 1) {
+        setZoom(MIN_LIGHTBOX_ZOOM);
+        setPan({ x: 0, y: 0 });
+        setCurrentIndex(
+          currentIndex < images.length - 1 ? currentIndex + 1 : 0,
+        );
+      } else if (e.key === '+' || e.key === '=') {
+        setZoom((prev) => {
+          const next = Math.min(
+            MAX_LIGHTBOX_ZOOM,
+            Number((prev + LIGHTBOX_ZOOM_STEP).toFixed(2)),
+          );
+          setPan((currentPan) => clampPan(currentPan.x, currentPan.y, next));
+          return next;
+        });
+      } else if (e.key === '-' || e.key === '_') {
+        setZoom((prev) => {
+          const next = Math.max(
+            MIN_LIGHTBOX_ZOOM,
+            Number((prev - LIGHTBOX_ZOOM_STEP).toFixed(2)),
+          );
+          setPan((currentPan) => clampPan(currentPan.x, currentPan.y, next));
+          return next;
+        });
+      } else if (e.key === '0') {
+        setZoom(MIN_LIGHTBOX_ZOOM);
+        setPan({ x: 0, y: 0 });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [currentIndex, images.length, onClose, setCurrentIndex]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (zoom <= MIN_LIGHTBOX_ZOOM || e.button !== 0) return;
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStartRef.current = {
+      pointerX: e.clientX,
+      pointerY: e.clientY,
+      panX: pan.x,
+      panY: pan.y,
+    };
+    didDragRef.current = false;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || !dragStartRef.current) return;
+
+    const dx = e.clientX - dragStartRef.current.pointerX;
+    const dy = e.clientY - dragStartRef.current.pointerY;
+
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+      didDragRef.current = true;
+    }
+
+    setPan(
+      clampPan(
+        dragStartRef.current.panX + dx,
+        dragStartRef.current.panY + dy,
+        zoom,
+      ),
+    );
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragStartRef.current = null;
+    setIsDragging(false);
+  };
+
+  const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
+    if (zoom === MIN_LIGHTBOX_ZOOM) {
+      applyZoom(2);
+    } else {
+      resetZoom();
+    }
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const delta = e.deltaY < 0 ? 0.25 : -0.25;
+    applyZoom(zoom + delta);
+  };
+
+  const zoomPercent = Math.round(zoom * 100);
+  const formattedIndex = String(currentIndex + 1).padStart(2, '0');
+  const formattedTotal = String(images.length).padStart(2, '0');
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 md:p-8 backdrop-blur-md"
-        onClick={onClose}
-      >
-        {/* Top Header Bar */}
-        <div className="absolute top-6 right-6 left-6 flex items-center justify-between text-white/70">
-          <div className="font-serif text-sm tracking-[0.2em] uppercase text-white">
-            {productTitle} &bull;{' '}
-            <span className="font-mono text-xs text-white/50">
-              0{currentIndex + 1} of 0{images.length}
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
-            aria-label="Close exhibition view"
-          >
-            <X size={18} />
-          </button>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-md md:p-8"
+      onClick={onClose}
+    >
+      {/* Top Header Bar */}
+      <div className="absolute top-5 right-5 left-5 z-20 flex items-center justify-between gap-4 text-white/70 sm:top-6 sm:right-6 sm:left-6">
+        <div className="truncate font-serif text-xs tracking-[0.2em] text-white uppercase sm:text-sm">
+          {productTitle} &bull;{' '}
+          <span className="font-mono text-xs text-white/50">
+            {formattedIndex} of {formattedTotal}
+          </span>
         </div>
 
-        {/* Previous Image Chevron */}
-        {images.length > 1 && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setCurrentIndex(
-                currentIndex > 0 ? currentIndex - 1 : images.length - 1,
-              );
-            }}
-            className="absolute left-6 z-10 flex h-12 w-12 items-center justify-center border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
-            aria-label="Previous image"
-          >
-            <ChevronLeft size={22} />
-          </button>
-        )}
-
-        {/* High-Res Center Image */}
-        <div
-          className="relative max-h-[85vh] max-w-[85vw] flex items-center justify-center bg-white p-4 sm:p-8"
-          onClick={(e) => e.stopPropagation()}
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+          aria-label="Close exhibition view"
         >
-          <img
-            src={images[currentIndex]?.image_url}
-            alt=""
-            className="max-h-[75vh] max-w-[75vw] object-contain"
-          />
-        </div>
+          <X size={18} />
+        </button>
+      </div>
 
-        {/* Next Image Chevron */}
-        {images.length > 1 && (
+      {/* Previous Image Chevron */}
+      {images.length > 1 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            goToPrevious();
+          }}
+          className="absolute left-3 z-20 flex h-10 w-10 cursor-pointer items-center justify-center border border-white/20 bg-black/60 text-white transition-colors hover:border-white hover:bg-white hover:text-black sm:left-6 sm:h-12 sm:w-12"
+          aria-label="Previous image"
+        >
+          <ChevronLeft size={22} />
+        </button>
+      )}
+
+      {/* High-Res Center Image */}
+      <div
+        ref={frameRef}
+        className={cn(
+          'relative flex max-h-[76vh] max-w-[86vw] items-center justify-center overflow-hidden bg-white p-4 select-none sm:max-h-[80vh] sm:max-w-[82vw] sm:p-8',
+          zoom > MIN_LIGHTBOX_ZOOM
+            ? isDragging
+              ? 'cursor-grabbing'
+              : 'cursor-grab'
+            : 'cursor-zoom-in',
+        )}
+        style={{ touchAction: zoom > MIN_LIGHTBOX_ZOOM ? 'none' : 'auto' }}
+        onClick={handleImageClick}
+        onWheel={handleWheel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+      >
+        <img
+          ref={imageRef}
+          src={images[currentIndex]?.image_url}
+          alt={images[currentIndex]?.alt_text || productTitle}
+          draggable={false}
+          style={{
+            transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+          }}
+          className={cn(
+            'max-h-[68vh] max-w-[78vw] object-contain sm:max-h-[72vh] sm:max-w-[74vw]',
+            isDragging
+              ? 'transition-none'
+              : 'transition-transform duration-200 ease-out',
+          )}
+        />
+      </div>
+
+      {/* Next Image Chevron */}
+      {images.length > 1 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            goToNext();
+          }}
+          className="absolute right-3 z-20 flex h-10 w-10 cursor-pointer items-center justify-center border border-white/20 bg-black/60 text-white transition-colors hover:border-white hover:bg-white hover:text-black sm:right-6 sm:h-12 sm:w-12"
+          aria-label="Next image"
+        >
+          <ChevronRight size={22} />
+        </button>
+      )}
+
+      {/* Bottom Zoom Controls Bar */}
+      <div
+        className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 items-center border border-white/20 bg-black/80 backdrop-blur-md sm:bottom-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={() => applyZoom(zoom - LIGHTBOX_ZOOM_STEP)}
+          disabled={zoom <= MIN_LIGHTBOX_ZOOM}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-white"
+          aria-label="Zoom out"
+          title="Zoom out (-)"
+        >
+          <ZoomOut size={16} />
+        </button>
+
+        <button
+          type="button"
+          onClick={resetZoom}
+          disabled={zoom === MIN_LIGHTBOX_ZOOM}
+          className="min-w-[4.5rem] cursor-pointer border-x border-white/20 px-3 py-2 font-mono text-xs tracking-[0.15em] text-white transition-colors hover:bg-white/10 disabled:cursor-default disabled:hover:bg-transparent"
+          aria-label="Reset zoom to 100%"
+          title="Reset zoom (0)"
+        >
+          {zoomPercent}%
+        </button>
+
+        <button
+          type="button"
+          onClick={() => applyZoom(zoom + LIGHTBOX_ZOOM_STEP)}
+          disabled={zoom >= MAX_LIGHTBOX_ZOOM}
+          className="flex h-10 w-10 cursor-pointer items-center justify-center text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-white"
+          aria-label="Zoom in"
+          title="Zoom in (+)"
+        >
+          <ZoomIn size={16} />
+        </button>
+
+        {zoom > MIN_LIGHTBOX_ZOOM && (
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setCurrentIndex(
-                currentIndex < images.length - 1 ? currentIndex + 1 : 0,
-              );
-            }}
-            className="absolute right-6 z-10 flex h-12 w-12 items-center justify-center border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
-            aria-label="Next image"
+            onClick={resetZoom}
+            className="flex h-10 w-10 cursor-pointer items-center justify-center border-l border-white/20 text-white transition-colors hover:bg-white hover:text-black"
+            aria-label="Reset zoom"
+            title="Reset view"
           >
-            <ChevronRight size={22} />
+            <RotateCcw size={15} />
           </button>
         )}
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </motion.div>
   );
 }

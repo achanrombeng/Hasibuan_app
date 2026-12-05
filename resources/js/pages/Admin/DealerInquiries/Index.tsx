@@ -1,3 +1,4 @@
+import Pagination from '@/components/pagination';
 import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import {
   Dialog,
@@ -22,7 +23,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface DealerInquiryItem {
   id: number;
@@ -36,13 +37,22 @@ interface DealerInquiryItem {
   created_at: string;
 }
 
+interface PaginationLink {
+  url: string | null;
+  label: string;
+  active: boolean;
+}
+
 interface Props {
   inquiries: {
     data: DealerInquiryItem[];
     current_page: number;
     last_page: number;
+    from: number | null;
+    to: number | null;
+    per_page: number;
     total: number;
-    links: any[];
+    links: PaginationLink[];
   };
   filters: {
     search?: string;
@@ -91,8 +101,16 @@ export default function DealerInquiriesIndex({
   filters,
   stats,
 }: Props) {
-  const [searchTerm, setSearchTerm] = useState(filters.search || '');
-  const [selectedStatus, setSelectedStatus] = useState(filters.status || '');
+  const serverSearch = filters.search || '';
+  const selectedStatus = filters.status || '';
+
+  const [searchTerm, setSearchTerm] = useState(serverSearch);
+  const [prevServerSearch, setPrevServerSearch] = useState(serverSearch);
+  if (serverSearch !== prevServerSearch) {
+    setPrevServerSearch(serverSearch);
+    setSearchTerm(serverSearch);
+  }
+
   const [selectedInquiry, setSelectedInquiry] =
     useState<DealerInquiryItem | null>(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -102,23 +120,66 @@ export default function DealerInquiriesIndex({
   const [updateStatus, setUpdateStatus] = useState<string>('new');
   const [showSaveConfirmDialog, setShowSaveConfirmDialog] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
+      }
+    };
+  }, []);
+
+  const buildQueryParams = (nextSearch: string, nextStatus: string) => {
+    const params: Record<string, string> = {};
+    if (nextSearch.trim()) params.search = nextSearch.trim();
+    if (nextStatus) params.status = nextStatus;
+
+    const currentParams =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const perPage = currentParams?.get('per_page');
+    if (perPage) params.per_page = perPage;
+
+    return params;
+  };
+
+  const handleSearchChange = (nextSearch: string) => {
+    setSearchTerm(nextSearch);
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    searchTimerRef.current = setTimeout(() => {
+      router.get(
+        '/admin/dealer-inquiries',
+        buildQueryParams(nextSearch, selectedStatus),
+        { preserveState: true, preserveScroll: true, replace: true },
+      );
+    }, 350);
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
     router.get(
       '/admin/dealer-inquiries',
-      { search: searchTerm, status: selectedStatus },
-      { preserveState: true },
+      buildQueryParams(searchTerm, selectedStatus),
+      { preserveState: true, preserveScroll: true, replace: true },
     );
   };
 
   const handleStatusFilter = (status: string) => {
-    setSelectedStatus(status);
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
     router.get(
       '/admin/dealer-inquiries',
-      { search: searchTerm, status: status || undefined },
-      { preserveState: true },
+      buildQueryParams(searchTerm, status),
+      { preserveState: true, preserveScroll: true, replace: true },
     );
   };
 
@@ -250,7 +311,7 @@ export default function DealerInquiriesIndex({
             <input
               type="text"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search by name, email, or message..."
               className="w-full rounded-lg border border-neutral-200 py-2 pr-4 pl-9 text-sm text-neutral-800 placeholder-neutral-400 focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none"
             />
@@ -377,6 +438,12 @@ export default function DealerInquiriesIndex({
               </tbody>
             </table>
           </div>
+
+          {/* Pagination */}
+          <Pagination
+            paginator={inquiries}
+            className="border-t border-neutral-200 px-6 py-4"
+          />
         </div>
       </div>
 

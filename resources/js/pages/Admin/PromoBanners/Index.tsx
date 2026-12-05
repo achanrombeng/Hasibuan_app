@@ -1,3 +1,4 @@
+import Pagination from '@/components/pagination';
 import {
   Dialog,
   DialogClose,
@@ -22,7 +23,7 @@ import {
   Trash2,
   Truck,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface PromoBanner {
   id: number;
@@ -42,8 +43,41 @@ interface PromoBanner {
   created_at: string;
 }
 
+interface PaginationLink {
+  url: string | null;
+  label: string;
+  active: boolean;
+}
+
 interface PromoBannersIndexProps {
-  promoBanners: PromoBanner[];
+  promoBanners: {
+    data: PromoBanner[];
+    links: {
+      first?: string | null;
+      last?: string | null;
+      prev?: string | null;
+      next?: string | null;
+    };
+    meta: {
+      current_page: number;
+      last_page: number;
+      from: number | null;
+      to: number | null;
+      per_page: number;
+      total: number;
+      links: PaginationLink[];
+    };
+  };
+  stats?: {
+    total: number;
+    active: number;
+    scheduled: number;
+  };
+  filters?: {
+    search?: string;
+    display_type?: string;
+    status?: string;
+  };
 }
 
 const IconMap = {
@@ -60,55 +94,115 @@ const displayTypeLabels = {
 
 export default function PromoBannersIndex({
   promoBanners,
+  stats,
+  filters,
 }: PromoBannersIndexProps) {
-  const [search, setSearch] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
-  const [displayTypeFilter, setDisplayTypeFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const serverSearch = filters?.search ?? '';
+  const displayTypeFilter = filters?.display_type || 'all';
+  const statusFilter = filters?.status || 'all';
+
+  const [search, setSearch] = useState(serverSearch);
+  const [prevServerSearch, setPrevServerSearch] = useState(serverSearch);
+  if (serverSearch !== prevServerSearch) {
+    setPrevServerSearch(serverSearch);
+    setSearch(serverSearch);
+  }
+
+  const [showFilters, setShowFilters] = useState(
+    displayTypeFilter !== 'all' || statusFilter !== 'all',
+  );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [bannerToDelete, setBannerToDelete] = useState<PromoBanner | null>(
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState<number | null>(null);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const filteredBanners = useMemo(() => {
-    return promoBanners.filter((banner) => {
-      if (search) {
-        const searchLower = search.toLowerCase();
-        const matchesSearch =
-          banner.title.toLowerCase().includes(searchLower) ||
-          banner.description?.toLowerCase().includes(searchLower);
-        if (!matchesSearch) return false;
+  const bannerData = promoBanners.data;
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
       }
+    };
+  }, []);
 
-      if (displayTypeFilter !== 'all') {
-        if (banner.display_type !== displayTypeFilter) return false;
-      }
+  const buildQueryParams = (
+    nextSearch: string,
+    nextDisplayType: string,
+    nextStatus: string,
+  ) => {
+    const params: Record<string, string> = {};
+    if (nextSearch.trim()) params.search = nextSearch.trim();
+    if (nextDisplayType && nextDisplayType !== 'all') {
+      params.display_type = nextDisplayType;
+    }
+    if (nextStatus && nextStatus !== 'all') {
+      params.status = nextStatus;
+    }
 
-      if (statusFilter !== 'all') {
-        const isAktif =
-          banner.status_label === 'Aktif' || banner.status_label === 'Active';
-        const isTerjadwal =
-          banner.status_label === 'Terjadwal' ||
-          banner.status_label === 'Scheduled';
-        const isBerakhir =
-          banner.status_label === 'Berakhir' ||
-          banner.status_label === 'Expired';
+    const currentParams =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const perPage = currentParams?.get('per_page');
+    if (perPage) params.per_page = perPage;
 
-        if (statusFilter === 'active' && !isAktif) return false;
-        if (statusFilter === 'scheduled' && !isTerjadwal) return false;
-        if (statusFilter === 'expired' && !isBerakhir) return false;
-      }
+    return params;
+  };
 
-      return true;
-    });
-  }, [promoBanners, search, displayTypeFilter, statusFilter]);
+  const navigateWithFilters = (
+    nextSearch: string,
+    nextDisplayType: string,
+    nextStatus: string,
+  ) => {
+    router.get(
+      '/admin/promo-banners',
+      buildQueryParams(nextSearch, nextDisplayType, nextStatus),
+      { preserveState: true, preserveScroll: true, replace: true },
+    );
+  };
+
+  const handleSearchChange = (nextSearch: string) => {
+    setSearch(nextSearch);
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    searchTimerRef.current = setTimeout(() => {
+      navigateWithFilters(nextSearch, displayTypeFilter, statusFilter);
+    }, 350);
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    navigateWithFilters(search, displayTypeFilter, statusFilter);
+  };
+
+  const handleDisplayTypeChange = (nextDisplayType: string) => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    navigateWithFilters(search, nextDisplayType, statusFilter);
+  };
+
+  const handleStatusChange = (nextStatus: string) => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    navigateWithFilters(search, displayTypeFilter, nextStatus);
+  };
 
   const handleReset = () => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
     setSearch('');
-    setDisplayTypeFilter('all');
-    setStatusFilter('all');
+    navigateWithFilters('', 'all', 'all');
   };
 
   const handleDeleteClick = (banner: PromoBanner) => {
@@ -144,7 +238,7 @@ export default function PromoBannersIndex({
       });
 
       if (response.ok) {
-        router.reload({ only: ['promoBanners'] });
+        router.reload({ only: ['promoBanners', 'stats'] });
       }
     } catch (error) {
       console.error('Error toggling banner:', error);
@@ -162,10 +256,14 @@ export default function PromoBannersIndex({
     });
   };
 
-  const activeCount = promoBanners.filter((b) => b.is_currently_active).length;
-  const scheduledCount = promoBanners.filter(
-    (b) => b.status_label === 'Terjadwal' || b.status_label === 'Scheduled',
-  ).length;
+  const totalCount = stats?.total ?? promoBanners.meta.total;
+  const activeCount =
+    stats?.active ?? bannerData.filter((b) => b.is_currently_active).length;
+  const scheduledCount =
+    stats?.scheduled ??
+    bannerData.filter(
+      (b) => b.status_label === 'Terjadwal' || b.status_label === 'Scheduled',
+    ).length;
 
   return (
     <AdminLayout
@@ -202,7 +300,7 @@ export default function PromoBannersIndex({
               </div>
               <div>
                 <p className="text-2xl font-bold text-neutral-900">
-                  {promoBanners.length}
+                  {totalCount}
                 </p>
                 <p className="text-sm text-neutral-500">Total Promos</p>
               </div>
@@ -239,7 +337,7 @@ export default function PromoBannersIndex({
         {/* Search & Filter Bar */}
         <div className="rounded-2xl border border-neutral-100 bg-white p-4 shadow-sm md:p-6">
           <form
-            onSubmit={(e) => e.preventDefault()}
+            onSubmit={handleSearchSubmit}
             className="flex flex-col gap-3 sm:flex-row sm:items-center"
           >
             <div className="relative flex-1">
@@ -248,7 +346,7 @@ export default function PromoBannersIndex({
                 type="text"
                 placeholder="Search promos..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 py-2.5 pr-4 pl-10 text-sm text-neutral-900 transition-all placeholder:text-neutral-400 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
               />
             </div>
@@ -281,7 +379,7 @@ export default function PromoBannersIndex({
                 </label>
                 <select
                   value={displayTypeFilter}
-                  onChange={(e) => setDisplayTypeFilter(e.target.value)}
+                  onChange={(e) => handleDisplayTypeChange(e.target.value)}
                   className="w-full cursor-pointer rounded-xl border border-neutral-200 bg-neutral-50/50 p-2.5 text-sm text-neutral-900 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
                 >
                   <option value="all">All Display Types</option>
@@ -296,7 +394,7 @@ export default function PromoBannersIndex({
                 </label>
                 <select
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => handleStatusChange(e.target.value)}
                   className="w-full cursor-pointer rounded-xl border border-neutral-200 bg-neutral-50/50 p-2.5 text-sm text-neutral-900 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
                 >
                   <option value="all">All Statuses</option>
@@ -327,7 +425,7 @@ export default function PromoBannersIndex({
 
         {/* Promo Banners List */}
         <div className="space-y-3">
-          {filteredBanners.map((banner) => {
+          {bannerData.map((banner) => {
             const Icon = IconMap[banner.icon];
             const isAktif =
               banner.status_label === 'Aktif' ||
@@ -496,7 +594,7 @@ export default function PromoBannersIndex({
           })}
         </div>
 
-        {filteredBanners.length === 0 && (
+        {bannerData.length === 0 && (
           <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center shadow-sm">
             <Megaphone className="mx-auto mb-4 h-12 w-12 text-neutral-300" />
             <h3 className="text-lg font-medium text-neutral-900">
@@ -509,6 +607,13 @@ export default function PromoBannersIndex({
             </p>
           </div>
         )}
+
+        {/* Pagination */}
+        <Pagination
+          links={promoBanners.meta.links}
+          meta={promoBanners.meta}
+          className="rounded-2xl border border-neutral-200 bg-white px-6 py-4 shadow-sm"
+        />
       </div>
 
       {/* Delete Confirmation Dialog */}
