@@ -120,25 +120,29 @@ export function PromoBanner({
             exit={{ height: 0, opacity: 0 }}
             className={`bg-gradient-to-r ${currentPromo.bg_gradient} overflow-hidden text-white`}
           >
-            <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-2">
-              <div className="flex flex-1 items-center justify-center gap-3">
-                <Icon size={18} />
-                <span className="font-medium">{currentPromo.title}</span>
+            <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-4">
+              <Link
+                href={currentPromo.cta_link}
+                className="flex min-w-0 flex-1 items-center justify-center gap-2 text-xs sm:gap-3 sm:text-sm"
+              >
+                <Icon size={16} className="shrink-0 sm:h-[18px] sm:w-[18px]" />
+                <span className="truncate font-medium">
+                  {currentPromo.title}
+                </span>
                 {currentPromo.description && (
-                  <span className="hidden opacity-90 sm:inline">
+                  <span className="hidden truncate opacity-90 sm:inline">
                     - {currentPromo.description}
                   </span>
                 )}
-                <Link
-                  href={currentPromo.cta_link}
-                  className="hidden items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm transition-colors hover:bg-white/30 md:flex"
-                >
+                <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm transition-colors hover:bg-white/30 md:inline-flex">
                   {currentPromo.cta_text} <ArrowRight size={14} />
-                </Link>
-              </div>
+                </span>
+              </Link>
               <button
+                type="button"
                 onClick={handleDismiss}
-                className="rounded-full p-1 transition-colors hover:bg-white/20"
+                className="shrink-0 rounded-full p-1 transition-colors hover:bg-white/20"
+                aria-label="Dismiss promo banner"
               >
                 <X size={16} />
               </button>
@@ -165,10 +169,10 @@ export function PromoBanner({
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="fixed top-1/2 left-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2"
+            className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2"
           >
             <div
-              className={`bg-gradient-to-br ${currentPromo.bg_gradient} rounded-sm p-8 text-center text-white shadow-2xl`}
+              className={`bg-gradient-to-br ${currentPromo.bg_gradient} relative rounded-sm p-6 text-center text-white shadow-2xl sm:p-8`}
             >
               <button
                 onClick={handleDismiss}

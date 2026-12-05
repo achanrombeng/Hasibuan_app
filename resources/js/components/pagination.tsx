@@ -145,7 +145,7 @@ export default function Pagination({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-between gap-4 border-t border-neutral-100 px-4 py-4 sm:flex-row sm:px-6',
+        'flex flex-col items-center justify-between gap-4 border-t border-neutral-100 px-4 py-4 sm:px-6 md:flex-row',
         className,
       )}
     >
@@ -199,7 +199,7 @@ export default function Pagination({
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         {/* First Page */}
         <Link
           href={isFirstPage ? '#' : getPageUrl(1)}

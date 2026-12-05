@@ -2,7 +2,11 @@ import { cn } from '@/lib/utils';
 import { SectionBgConfig } from '@/types/shop';
 import { motion } from 'framer-motion';
 import React from 'react';
-import { getSectionBgStyles, isDarkTheme, SectionBgOverlay } from './sectionBgHelper';
+import {
+  getSectionBgStyles,
+  isDarkTheme,
+  SectionBgOverlay,
+} from './sectionBgHelper';
 
 interface TrustLogo {
   name: string;
@@ -30,10 +34,10 @@ export const RHTrustSection: React.FC<RHTrustSectionProps> = ({
   return (
     <section
       className={cn(
-        'w-full py-12 md:py-16 px-6 border-b transition-colors select-none relative overflow-hidden',
-        !isCustom && 'bg-[#fcfcfb] border-neutral-200/60',
-        isCustom && isDark && 'text-white border-white/10',
-        isCustom && !isDark && 'text-neutral-900 border-neutral-200/60',
+        'relative w-full overflow-hidden border-b px-4 py-10 transition-colors select-none sm:px-6 sm:py-12 md:py-16',
+        !isCustom && 'border-neutral-200/60 bg-[#fcfcfb]',
+        isCustom && isDark && 'border-white/10 text-white',
+        isCustom && !isDark && 'border-neutral-200/60 text-neutral-900',
       )}
       style={getSectionBgStyles(bgConfig)}
     >
@@ -43,11 +47,11 @@ export const RHTrustSection: React.FC<RHTrustSectionProps> = ({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 max-w-[1400px] mx-auto text-center space-y-6"
+        className="relative z-10 mx-auto max-w-[1400px] space-y-6 text-center"
       >
         <span
           className={cn(
-            'text-[10px] tracking-[0.35em] uppercase font-light block',
+            'block text-[10px] font-light tracking-[0.35em] uppercase',
             isDark ? 'text-neutral-300' : 'text-neutral-400',
           )}
         >
@@ -67,7 +71,7 @@ export const RHTrustSection: React.FC<RHTrustSectionProps> = ({
               },
             },
           }}
-          className="flex flex-wrap items-center justify-center gap-8 sm:gap-14 lg:gap-20"
+          className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:gap-14 lg:gap-20"
         >
           {normalizedLogos.map((logo, idx) => (
             <motion.div
@@ -92,14 +96,14 @@ export const RHTrustSection: React.FC<RHTrustSectionProps> = ({
                   src={logo.logo_url}
                   alt={logo.name}
                   className={cn(
-                    'h-6 sm:h-8 w-auto object-contain filter',
+                    'h-6 w-auto object-contain filter sm:h-8',
                     isDark ? 'brightness-200 contrast-125' : 'grayscale',
                   )}
                 />
               ) : (
                 <span
                   className={cn(
-                    'font-serif text-lg sm:text-2xl font-light tracking-[0.12em] uppercase',
+                    'font-serif text-sm font-light tracking-[0.1em] uppercase sm:text-2xl sm:tracking-[0.12em]',
                     isDark ? 'text-neutral-100' : 'text-neutral-700',
                   )}
                 >

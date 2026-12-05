@@ -322,7 +322,9 @@ export default function ProductBulkImageModal({
         router.reload({ only: ['products'] });
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Network connection error while uploading file.');
+      setErrorMessage(
+        err.message || 'Network connection error while uploading file.',
+      );
     } finally {
       setIsUploading(false);
     }
@@ -335,25 +337,26 @@ export default function ProductBulkImageModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="max-h-[92vh] max-w-4xl overflow-hidden rounded-2xl border border-terra-200/80 bg-white p-0 shadow-2xl">
+      <DialogContent className="max-h-[92vh] max-w-[calc(100%-1.5rem)] overflow-hidden rounded-2xl border border-terra-200/80 bg-white p-0 shadow-2xl sm:max-w-4xl">
         {/* Header */}
-        <DialogHeader className="border-b border-terra-100 bg-gradient-to-r from-terra-50 to-sand-50/50 p-6">
+        <DialogHeader className="border-b border-terra-100 bg-gradient-to-r from-terra-50 to-sand-50/50 p-4 pr-11 text-left sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-terra-900 text-white shadow-sm">
-              <Images className="h-6 w-6" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-terra-900 text-white shadow-sm sm:h-11 sm:w-11">
+              <Images className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <div>
-              <DialogTitle className="text-xl font-bold text-terra-900">
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-bold text-terra-900 sm:text-xl">
                 Bulk Image Matcher
               </DialogTitle>
-              <DialogDescription className="text-sm text-terra-600">
-                Upload product photos or a ZIP archive directly and automatically link them to product SKUs
+              <DialogDescription className="text-xs text-terra-600 sm:text-sm">
+                Upload product photos or a ZIP archive directly and
+                automatically link them to product SKUs
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-6">
+        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-4 sm:p-6">
           {/* Instructions Box */}
           <div className="rounded-xl border border-sand-200/80 bg-sand-50/70 p-4">
             <div className="flex items-start gap-2.5 text-xs text-terra-800">
@@ -375,7 +378,8 @@ export default function ProductBulkImageModal({
                   <code className="rounded bg-white px-1.5 py-0.5 font-mono font-semibold text-terra-900">
                     TBL-DIN-002-front.png
                   </code>
-                  . The system will automatically match photos to the respective products.
+                  . The system will automatically match photos to the respective
+                  products.
                 </p>
               </div>
             </div>
@@ -433,7 +437,8 @@ export default function ProductBulkImageModal({
                       Drag & drop photos or a ZIP archive here
                     </p>
                     <p className="mt-1 text-xs text-neutral-500">
-                      Supported formats: JPG, PNG, WEBP, or ZIP archive (Max 200MB)
+                      Supported formats: JPG, PNG, WEBP, or ZIP archive (Max
+                      200MB)
                     </p>
                   </div>
                   <div className="mt-2 flex items-center gap-2">
@@ -467,7 +472,8 @@ export default function ProductBulkImageModal({
                         {zipFile.name}
                       </p>
                       <p className="text-teal-700">
-                        {(zipFile.size / (1024 * 1024)).toFixed(2)} MB • ZIP archive ready to extract & match on server
+                        {(zipFile.size / (1024 * 1024)).toFixed(2)} MB • ZIP
+                        archive ready to extract & match on server
                       </p>
                     </div>
                   </div>
@@ -717,11 +723,10 @@ export default function ProductBulkImageModal({
               <div className="flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-teal-900">
                 <CheckCircle2 className="h-6 w-6 shrink-0 text-teal-600" />
                 <div>
-                  <h4 className="font-semibold">
-                    Bulk Image Upload Complete!
-                  </h4>
+                  <h4 className="font-semibold">Bulk Image Upload Complete!</h4>
                   <p className="text-xs text-teal-700">
-                    Product photos have been processed with a 1:1 white background and linked to product galleries.
+                    Product photos have been processed with a 1:1 white
+                    background and linked to product galleries.
                   </p>
                 </div>
               </div>

@@ -10,7 +10,6 @@ import {
   ProductFilters,
 } from '@/types/shop';
 import { Link, router, usePage } from '@inertiajs/react';
-import { motion } from 'framer-motion';
 import {
   ArrowRight,
   ChevronDown,
@@ -18,10 +17,8 @@ import {
   ChevronRight,
   ChevronUp,
   Grid3X3,
-  Layers,
   LayoutList,
   Search,
-  ShoppingBag,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
@@ -114,18 +111,27 @@ export default function ProductsIndex({
     return normalizedCategories.slice(0, visibleCategoryCount);
   }, [normalizedCategories, visibleCategoryCount]);
 
+  const propCategoryId = safeFilters.filter?.category_id
+    ? Number(safeFilters.filter.category_id)
+    : normalizedCurrentCategory?.id
+      ? Number(normalizedCurrentCategory.id)
+      : null;
+
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showFilters, setShowFilters] = useState(false);
   const [searchQuery, setSearchQuery] = useState(
     safeFilters.filter?.name || '',
   );
   const [selectedCategory, setSelectedCategory] = useState<number | null>(
-    safeFilters.filter?.category_id
-      ? Number(safeFilters.filter.category_id)
-      : normalizedCurrentCategory?.id
-        ? Number(normalizedCurrentCategory.id)
-        : null,
+    propCategoryId,
   );
+  const [prevPropCategoryId, setPrevPropCategoryId] = useState<number | null>(
+    propCategoryId,
+  );
+  if (propCategoryId !== prevPropCategoryId) {
+    setPrevPropCategoryId(propCategoryId);
+    setSelectedCategory(propCategoryId);
+  }
   const [selectedSort, setSelectedSort] = useState(
     safeFilters.sort || '-created_at',
   );
@@ -244,20 +250,20 @@ export default function ProductsIndex({
       <BreadcrumbStructuredData items={breadcrumbItems} />
       <div className="bg-noise" />
       <ShopLayout>
-        <main className="min-h-screen bg-white pb-24 select-none">
+        <main className="min-h-screen bg-white pb-12 select-none sm:pb-16 lg:pb-24">
           {/* Monumental Editorial Header - Black Luxury Banner */}
-          <div className="border-b border-neutral-900 bg-neutral-950 py-16 md:py-24 px-6 text-white">
-            <div className="mx-auto max-w-[1720px] text-center space-y-3">
-              <span className="text-[10px] md:text-xs tracking-[0.35em] uppercase font-light text-neutral-400">
+          <div className="border-b border-neutral-900 bg-neutral-950 px-4 py-12 text-white sm:px-6 sm:py-16 md:py-24">
+            <div className="mx-auto max-w-[1720px] space-y-2.5 text-center sm:space-y-3">
+              <span className="text-[10px] font-light tracking-[0.28em] text-neutral-400 uppercase sm:tracking-[0.35em] md:text-xs">
                 ARCHITECTURAL CATALOGUE
               </span>
-              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.06em] text-white uppercase">
+              <h1 className="font-serif text-2xl font-light tracking-[0.06em] text-white uppercase sm:text-4xl md:text-5xl">
                 {normalizedCurrentCategory
                   ? normalizedCurrentCategory.name
                   : 'CURATED COLLECTIONS'}
               </h1>
-              <div className="w-12 h-[1px] bg-neutral-700 mx-auto mt-4" />
-              <p className="mx-auto max-w-2xl text-xs md:text-sm font-light text-neutral-300 tracking-wide pt-2">
+              <div className="mx-auto mt-3 h-[1px] w-12 bg-neutral-700 sm:mt-4" />
+              <p className="mx-auto max-w-2xl pt-1.5 text-xs font-light tracking-wide text-neutral-300 sm:pt-2 md:text-sm">
                 {products.meta.total}{' '}
                 {products.meta.total === 1
                   ? 'ARCHITECTURAL PIECE DOCUMENTED'
@@ -266,15 +272,15 @@ export default function ProductsIndex({
             </div>
           </div>
 
-          <div className="mx-auto max-w-[1720px] px-6 sm:px-12 py-12 md:py-16">
+          <div className="mx-auto max-w-[1720px] px-4 py-8 sm:px-8 sm:py-12 md:py-16 lg:px-12">
             {/* Category Cards Showcase Grid */}
-            <div className="mb-16">
-              <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end border-b border-neutral-200/80 pb-6">
+            <div className="mb-10 sm:mb-16">
+              <div className="mb-6 flex flex-col justify-between gap-3 border-b border-neutral-200/80 pb-4 sm:mb-8 sm:flex-row sm:items-end sm:gap-4 sm:pb-6">
                 <div>
-                  <span className="text-[10px] tracking-[0.3em] uppercase text-neutral-400 font-light block mb-1">
+                  <span className="mb-1 block text-[10px] font-light tracking-[0.25em] text-neutral-400 uppercase sm:tracking-[0.3em]">
                     GALLERY ARCHIVES
                   </span>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-light uppercase tracking-wide text-neutral-900">
+                  <h2 className="font-serif text-xl font-light tracking-wide text-neutral-900 uppercase sm:text-3xl">
                     EXPLORE BY CATEGORY
                   </h2>
                 </div>
@@ -283,7 +289,7 @@ export default function ProductsIndex({
                   <div className="flex flex-wrap items-center gap-3">
                     <Link
                       href="/shop/products"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wider text-neutral-700 hover:text-black uppercase transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium tracking-wider text-neutral-700 uppercase transition-colors hover:text-black"
                     >
                       <span>VIEW ALL</span>
                       <ArrowRight size={14} />
@@ -293,7 +299,7 @@ export default function ProductsIndex({
               </div>
 
               {/* Category Cards Grid */}
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-6">
                 {visibleCategories.map((cat: ApiCategory) => {
                   const isSelected =
                     selectedCategory === Number(cat.id) ||
@@ -308,7 +314,7 @@ export default function ProductsIndex({
                     <Link
                       key={cat.id}
                       href={targetHref}
-                      className={`group relative overflow-hidden bg-neutral-900 text-left transition-all duration-300 border ${
+                      className={`group relative overflow-hidden border bg-neutral-900 text-left transition-all duration-300 ${
                         isSelected
                           ? 'border-neutral-900 ring-2 ring-neutral-900'
                           : 'border-neutral-200/80 hover:border-neutral-400'
@@ -325,17 +331,17 @@ export default function ProductsIndex({
 
                         {/* Active Status Badge */}
                         {isSelected && (
-                          <div className="absolute top-3 right-3 bg-white px-2.5 py-1 text-[10px] tracking-[0.2em] uppercase font-medium text-neutral-900 shadow-sm">
+                          <div className="absolute top-2 right-2 bg-white px-2 py-0.5 text-[9px] font-medium tracking-[0.15em] text-neutral-900 uppercase shadow-sm sm:top-3 sm:right-3 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
                             SELECTED
                           </div>
                         )}
 
                         {/* Category Info Overlay */}
-                        <div className="absolute inset-0 flex flex-col justify-end p-4 md:p-5">
-                          <span className="text-[10px] font-light tracking-[0.25em] text-neutral-300 uppercase">
+                        <div className="absolute inset-0 flex flex-col justify-end p-3 sm:p-4 md:p-5">
+                          <span className="text-[9px] font-light tracking-[0.18em] text-neutral-300 uppercase sm:text-[10px] sm:tracking-[0.25em]">
                             COLLECTION
                           </span>
-                          <h3 className="mt-0.5 font-serif text-base md:text-lg font-light uppercase tracking-wide text-white group-hover:text-neutral-200 transition-colors">
+                          <h3 className="mt-0.5 line-clamp-2 font-serif text-sm font-light tracking-wide text-white uppercase transition-colors group-hover:text-neutral-200 sm:text-base md:text-lg">
                             {cat.name}
                           </h3>
                         </div>
@@ -347,7 +353,7 @@ export default function ProductsIndex({
 
               {/* Load More Categories Button */}
               {normalizedCategories.length > INITIAL_CATEGORY_LIMIT && (
-                <div className="mt-8 flex justify-center">
+                <div className="mt-6 flex justify-center sm:mt-8">
                   {visibleCategoryCount < normalizedCategories.length ? (
                     <button
                       type="button"
@@ -356,7 +362,7 @@ export default function ProductsIndex({
                           Math.min(prev + 4, normalizedCategories.length),
                         )
                       }
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-300 bg-white px-7 py-3 text-sm font-semibold text-neutral-800 shadow-xs transition-all hover:border-teal-500 hover:bg-teal-50/60 hover:text-teal-700 active:scale-95"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-xs font-semibold text-neutral-800 shadow-xs transition-all hover:border-teal-500 hover:bg-teal-50/60 hover:text-teal-700 active:scale-95 sm:px-7 sm:py-3 sm:text-sm"
                     >
                       <span>
                         Load More Categories (
@@ -371,7 +377,7 @@ export default function ProductsIndex({
                       onClick={() =>
                         setVisibleCategoryCount(INITIAL_CATEGORY_LIMIT)
                       }
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 bg-white px-7 py-3 text-sm font-semibold text-neutral-600 shadow-xs transition-all hover:bg-neutral-100 hover:text-neutral-900 active:scale-95"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-200 bg-white px-5 py-2.5 text-xs font-semibold text-neutral-600 shadow-xs transition-all hover:bg-neutral-100 hover:text-neutral-900 active:scale-95 sm:px-7 sm:py-3 sm:text-sm"
                     >
                       <span>Show Less</span>
                       <ChevronUp size={16} />
@@ -382,9 +388,9 @@ export default function ProductsIndex({
             </div>
 
             {/* Search & Controls Header */}
-            <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-center border-b border-neutral-200/80 pb-6">
+            <div className="mb-6 flex flex-col justify-between gap-3 border-b border-neutral-200/80 pb-5 sm:mb-8 sm:gap-4 sm:pb-6 md:flex-row md:items-center">
               {/* Breadcrumb */}
-              <nav className="flex items-center gap-2 text-xs tracking-wider uppercase font-light text-neutral-500">
+              <nav className="flex flex-wrap items-center gap-2 text-[11px] font-light tracking-wider text-neutral-500 uppercase sm:text-xs">
                 <Link
                   href="/shop"
                   className="transition-colors hover:text-black"
@@ -400,8 +406,8 @@ export default function ProductsIndex({
               </nav>
 
               {/* Search & Filter Toggle */}
-              <div className="flex items-center gap-3">
-                <div className="relative flex-1 md:w-80">
+              <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap sm:gap-3">
+                <div className="relative min-w-[160px] flex-1 md:w-80 md:flex-none">
                   <Search
                     className="absolute top-1/2 left-3.5 -translate-y-1/2 text-neutral-400"
                     size={16}
@@ -411,26 +417,31 @@ export default function ProductsIndex({
                     placeholder="SEARCH COLLECTION..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full border border-neutral-200 bg-white py-2.5 pr-4 pl-10 text-xs tracking-wider uppercase text-neutral-900 transition-colors focus:border-neutral-900 focus:outline-none"
+                    className="w-full border border-neutral-200 bg-white py-2.5 pr-4 pl-10 text-base tracking-wider text-neutral-900 uppercase transition-colors placeholder:text-[11px] focus:border-neutral-900 focus:outline-none sm:text-xs sm:placeholder:text-xs"
                   />
                 </div>
                 <button
+                  type="button"
                   onClick={() => setShowFilters(true)}
-                  className="flex items-center gap-2 border border-neutral-200 bg-white px-4 py-2.5 text-[11px] tracking-[0.2em] uppercase font-light text-neutral-800 transition-colors hover:border-neutral-900 cursor-pointer"
+                  className="flex shrink-0 cursor-pointer items-center gap-2 border border-neutral-200 bg-white px-3.5 py-2.5 text-[10px] font-light tracking-[0.16em] text-neutral-800 uppercase transition-colors hover:border-neutral-900 sm:px-4 sm:text-[11px] sm:tracking-[0.2em]"
                 >
                   <SlidersHorizontal size={15} />
                   <span>FILTER</span>
                 </button>
-                <div className="hidden items-center gap-1 border border-neutral-200 p-1 md:flex">
+                <div className="flex shrink-0 items-center gap-1 border border-neutral-200 p-1">
                   <button
+                    type="button"
                     onClick={() => setViewMode('grid')}
-                    className={`p-1.5 transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}
+                    aria-label="Grid view"
+                    className={`cursor-pointer p-1.5 transition-colors ${viewMode === 'grid' ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}
                   >
                     <Grid3X3 size={15} />
                   </button>
                   <button
+                    type="button"
                     onClick={() => setViewMode('list')}
-                    className={`p-1.5 transition-colors cursor-pointer ${viewMode === 'list' ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}
+                    aria-label="List view"
+                    className={`cursor-pointer p-1.5 transition-colors ${viewMode === 'list' ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100'}`}
                   >
                     <LayoutList size={15} />
                   </button>
@@ -441,14 +452,15 @@ export default function ProductsIndex({
             {/* Active Filters */}
             {hasActiveFilters && (
               <div className="mb-6 flex flex-wrap items-center gap-2 text-xs">
-                <span className="tracking-wider uppercase text-neutral-400 font-light">
+                <span className="font-light tracking-wider text-neutral-400 uppercase">
                   ACTIVE:
                 </span>
 
                 {selectedCategory && (
                   <button
-                    onClick={() => setSelectedCategory(null)}
-                    className="flex items-center gap-1.5 border border-neutral-300 bg-neutral-50 px-3 py-1 text-xs tracking-wider uppercase font-light text-neutral-800 hover:border-neutral-900 transition-colors"
+                    type="button"
+                    onClick={() => handleCategorySelect(selectedCategory)}
+                    className="flex items-center gap-1.5 border border-neutral-300 bg-neutral-50 px-3 py-1 text-xs font-light tracking-wider text-neutral-800 uppercase transition-colors hover:border-neutral-900"
                   >
                     <span>
                       {normalizedCategories.find(
@@ -463,7 +475,7 @@ export default function ProductsIndex({
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="flex items-center gap-1.5 border border-neutral-300 bg-neutral-50 px-3 py-1 text-xs tracking-wider uppercase font-light text-neutral-800 hover:border-neutral-900 transition-colors"
+                    className="flex items-center gap-1.5 border border-neutral-300 bg-neutral-50 px-3 py-1 text-xs font-light tracking-wider text-neutral-800 uppercase transition-colors hover:border-neutral-900"
                   >
                     <span>{searchQuery}</span>
                     <X size={12} />
@@ -472,7 +484,7 @@ export default function ProductsIndex({
 
                 <button
                   onClick={clearFilters}
-                  className="text-xs tracking-wider uppercase text-neutral-500 underline hover:text-black ml-2"
+                  className="ml-2 text-xs tracking-wider text-neutral-500 uppercase underline hover:text-black"
                 >
                   CLEAR ALL
                 </button>
@@ -589,7 +601,7 @@ function FilterDrawer({
       />
       {/* Drawer */}
       <div
-        className={`fixed top-0 right-0 z-[60] flex h-full w-full max-w-sm transform flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
+        className={`fixed top-0 right-0 z-[60] flex h-full w-[88vw] max-w-sm transform flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
           isVisible ? 'translate-x-0' : 'translate-x-full'
         }`}
         onTransitionEnd={() => {
@@ -598,28 +610,32 @@ function FilterDrawer({
           }
         }}
       >
-        <div className="flex items-center justify-between border-b border-neutral-100 p-6">
-          <h2 className="font-display text-xl font-semibold text-neutral-900">
+        <div className="flex items-center justify-between border-b border-neutral-100 p-4 sm:p-6">
+          <h2 className="font-display text-lg font-semibold text-neutral-900 sm:text-xl">
             Filter & Sort
           </h2>
           <button
+            type="button"
             onClick={onClose}
             className="rounded-sm p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            aria-label="Close filters"
           >
-            <X size={24} />
+            <X size={22} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-8 overflow-y-auto p-6">
+        <div className="flex-1 space-y-6 overflow-y-auto p-4 sm:space-y-8 sm:p-6">
           {/* Sort */}
           <div>
-            <h3 className="mb-4 font-medium text-neutral-900">Sort By</h3>
+            <h3 className="mb-3 font-medium text-neutral-900 sm:mb-4">
+              Sort By
+            </h3>
             <select
               value={selectedSort}
               onChange={(e) => {
                 setSelectedSort(e.target.value);
               }}
-              className="w-full rounded-sm border border-neutral-200 p-3 ring-teal-500 focus:border-teal-500 focus:ring-1 focus:outline-none"
+              className="w-full rounded-sm border border-neutral-200 p-3 text-base ring-teal-500 focus:border-teal-500 focus:ring-1 focus:outline-none sm:text-sm"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -659,18 +675,18 @@ function FilterDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="border-t border-neutral-100 bg-neutral-50 p-6">
+        <div className="border-t border-neutral-100 bg-neutral-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6">
           <div className="flex gap-3">
             <button
               onClick={onApply}
-              className="flex-1 bg-neutral-900 py-3.5 text-[11px] tracking-[0.25em] uppercase font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+              className="flex-1 cursor-pointer bg-neutral-900 py-3.5 text-[11px] font-medium tracking-[0.25em] text-white uppercase transition-colors hover:bg-neutral-800"
             >
               APPLY FILTERS
             </button>
             {hasActiveFilters && (
               <button
                 onClick={onClear}
-                className="border border-neutral-300 bg-white px-5 py-3.5 text-[11px] tracking-[0.2em] uppercase font-light text-neutral-800 hover:border-neutral-900 transition-colors cursor-pointer"
+                className="cursor-pointer border border-neutral-300 bg-white px-5 py-3.5 text-[11px] font-light tracking-[0.2em] text-neutral-800 uppercase transition-colors hover:border-neutral-900"
               >
                 RESET
               </button>
@@ -692,14 +708,14 @@ interface ProductGridProps {
 function ProductGrid({ products, viewMode }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="py-24 text-center border border-neutral-200/80 bg-[#fafaf9] p-12">
-        <span className="text-[10px] tracking-[0.3em] uppercase text-neutral-400 font-light block mb-2">
+      <div className="border border-neutral-200/80 bg-[#fafaf9] px-6 py-14 text-center sm:p-12 sm:py-24">
+        <span className="mb-2 block text-[10px] font-light tracking-[0.3em] text-neutral-400 uppercase">
           NO PIECES DOCUMENTED
         </span>
-        <h3 className="font-serif text-2xl font-light uppercase text-neutral-900 mb-2">
+        <h3 className="mb-2 font-serif text-xl font-light text-neutral-900 uppercase sm:text-2xl">
           No Products Match Your Criteria
         </h3>
-        <p className="text-xs text-neutral-500 font-light max-w-md mx-auto">
+        <p className="mx-auto max-w-md text-xs font-light text-neutral-500">
           Try clearing filters or choosing another category from our archives.
         </p>
       </div>
@@ -708,7 +724,7 @@ function ProductGrid({ products, viewMode }: ProductGridProps) {
 
   if (viewMode === 'list') {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {products.map((product) => {
           const imageUrl =
             product.primary_image?.image_url || product.images?.[0]?.image_url;
@@ -717,34 +733,39 @@ function ProductGrid({ products, viewMode }: ProductGridProps) {
             <Link
               key={product.id}
               href={`/shop/products/${product.slug}`}
-              className="group flex flex-col sm:flex-row gap-6 border border-neutral-200/80 bg-[#fafaf9] p-5 hover:border-neutral-400 transition-all duration-300"
+              className="group flex flex-col gap-4 border border-neutral-200/80 bg-[#fafaf9] p-3.5 transition-all duration-300 hover:border-neutral-400 sm:flex-row sm:gap-6 sm:p-5"
             >
-              <div className="relative aspect-square w-full sm:w-48 shrink-0 overflow-hidden bg-white">
+              <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-white sm:w-48">
                 {imageUrl ? (
                   <img
                     src={imageUrl}
                     alt={product.name}
-                    className="w-full h-full object-contain p-2 transition-transform duration-700 group-hover:scale-105"
+                    className="h-full w-full object-contain p-2 transition-transform duration-700 group-hover:scale-105"
                   />
                 ) : (
-                  <ProductImagePlaceholder name={product.name} sku={product.sku} size="sm" />
+                  <ProductImagePlaceholder
+                    name={product.name}
+                    sku={product.sku}
+                    size="sm"
+                  />
                 )}
               </div>
               <div className="flex flex-1 flex-col justify-between py-1">
                 <div className="space-y-1.5">
-                  <span className="text-[10px] tracking-[0.25em] uppercase text-neutral-400 font-light block">
+                  <span className="block text-[10px] font-light tracking-[0.25em] text-neutral-400 uppercase">
                     {product.category?.name || 'COLLECTION'}
                   </span>
-                  <h4 className="font-serif text-lg tracking-[0.04em] uppercase text-neutral-900 group-hover:text-neutral-600 transition-colors">
+                  <h4 className="font-serif text-base tracking-[0.04em] text-neutral-900 uppercase transition-colors group-hover:text-neutral-600 sm:text-lg">
                     {product.name}
                   </h4>
-                  <p className="text-xs text-neutral-500 font-light line-clamp-2 leading-relaxed">
-                    {product.short_description || 'Handcrafted from premium teak and all-weather materials.'}
+                  <p className="line-clamp-2 text-xs leading-relaxed font-light text-neutral-500">
+                    {product.short_description ||
+                      'Handcrafted from premium teak and all-weather materials.'}
                   </p>
                 </div>
-                <div className="pt-4 flex items-center justify-between border-t border-neutral-200/60 mt-4 text-[11px] tracking-wider text-neutral-800">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200/60 pt-3 text-[10px] tracking-wider text-neutral-800 sm:pt-4 sm:text-[11px]">
                   <span className="font-medium">TRADE & RESIDENCE</span>
-                  <span className="text-[10px] tracking-[0.2em] uppercase font-medium text-neutral-900 group-hover:translate-x-1 transition-transform">
+                  <span className="text-[10px] font-medium tracking-[0.2em] text-neutral-900 uppercase transition-transform group-hover:translate-x-1">
                     VIEW PIECE &rarr;
                   </span>
                 </div>
@@ -757,7 +778,7 @@ function ProductGrid({ products, viewMode }: ProductGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
@@ -808,8 +829,8 @@ function Pagination({ meta }: PaginationProps) {
   };
 
   return (
-    <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-neutral-200/80 pt-8 sm:flex-row">
-      <p className="text-sm font-medium text-neutral-500">
+    <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-neutral-200/80 pt-6 sm:mt-12 sm:flex-row sm:pt-8">
+      <p className="text-center text-xs font-medium text-neutral-500 sm:text-left sm:text-sm">
         Showing{' '}
         <span className="font-semibold text-neutral-900">{meta.from || 0}</span>{' '}
         to{' '}
@@ -817,13 +838,13 @@ function Pagination({ meta }: PaginationProps) {
         of <span className="font-semibold text-neutral-900">{meta.total}</span>{' '}
         products
       </p>
-      <div className="flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
         <button
           type="button"
           onClick={() => goToPage(current - 1)}
           disabled={current === 1}
           aria-label="Previous Page"
-          className="flex h-10 w-10 cursor-pointer items-center justify-center border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-neutral-900 hover:text-black disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-neutral-900 hover:text-black disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10"
         >
           <ChevronLeft size={16} />
         </button>
@@ -833,9 +854,9 @@ function Pagination({ meta }: PaginationProps) {
               key={i}
               type="button"
               onClick={() => goToPage(page)}
-              className={`flex h-10 w-10 cursor-pointer items-center justify-center text-xs tracking-wider transition-colors ${
+              className={`flex h-9 w-9 cursor-pointer items-center justify-center text-xs tracking-wider transition-colors sm:h-10 sm:w-10 ${
                 page === current
-                  ? 'bg-neutral-900 text-white font-medium'
+                  ? 'bg-neutral-900 font-medium text-white'
                   : 'border border-neutral-200 bg-white text-neutral-700 hover:border-neutral-900 hover:text-black'
               }`}
             >
@@ -844,7 +865,7 @@ function Pagination({ meta }: PaginationProps) {
           ) : (
             <span
               key={i}
-              className="flex h-10 w-8 items-center justify-center text-neutral-400"
+              className="flex h-9 w-7 items-center justify-center text-neutral-400 sm:h-10 sm:w-8"
             >
               ...
             </span>
@@ -855,7 +876,7 @@ function Pagination({ meta }: PaginationProps) {
           onClick={() => goToPage(current + 1)}
           disabled={current === last}
           aria-label="Next Page"
-          className="flex h-10 w-10 cursor-pointer items-center justify-center border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-neutral-900 hover:text-black disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center border border-neutral-200 bg-white text-neutral-600 transition-colors hover:border-neutral-900 hover:text-black disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10"
         >
           <ChevronRight size={16} />
         </button>

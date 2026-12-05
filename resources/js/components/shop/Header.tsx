@@ -3,14 +3,19 @@ import { CatalogModal } from '@/components/shop/CatalogModal';
 import { ConfirmDialog } from '@/components/ui/alert-dialog';
 import { NAV_ITEMS } from '@/data/constants';
 import { useTranslation } from '@/hooks/use-translation';
+import { cn } from '@/lib/utils';
 import { SiteSettings } from '@/types';
 import { ApiCategory, ApiProduct } from '@/types/shop';
 import { Link, router, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  BookOpen,
   ChevronDown,
+  Home as HomeIcon,
+  LayoutGrid,
   Loader2,
   Menu,
+  Phone,
   Search,
   ShieldCheck,
   User,
@@ -232,18 +237,30 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const isHomeRoute = url === '/shop' || url === '/';
+  const isProductsRoute = url.startsWith('/shop/products');
+  const isBlogRoute = url.startsWith('/shop/articles');
+  const isContactRoute = url.startsWith('/shop/contact');
+  const isMoreRoute =
+    mobileMenuOpen ||
+    url.startsWith('/shop/about') ||
+    url.startsWith('/shop/dealer') ||
+    url.startsWith('/shop/custom-order') ||
+    url.startsWith('/shop/wishlist') ||
+    url.startsWith('/shop/catalogs');
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-neutral-200/80 bg-white transition-all select-none">
+      <header className="sticky top-0 z-40 w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md transition-all select-none">
         {/* BRAND IDENTITY BAR */}
-        <div className="px-4 py-5 sm:px-8 md:py-6">
-          <div className="mx-auto flex max-w-[1720px] items-center justify-between">
-            {/* Left: Search Trigger (Minimalist Text Button) */}
-            <div className="flex flex-1 items-center">
+        <div className="px-4 py-3 sm:px-8 sm:py-4 lg:py-6">
+          <div className="mx-auto grid max-w-[1720px] grid-cols-3 items-center lg:flex lg:justify-between">
+            {/* Left: Search Trigger (Desktop text, Mobile icon + compact Admin badge) */}
+            <div className="flex items-center gap-2 lg:flex-1">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="group hidden cursor-pointer items-center gap-2 text-[11px] font-light tracking-[0.25em] text-neutral-700 uppercase transition-colors hover:text-black md:flex"
+                className="group hidden cursor-pointer items-center gap-2 text-[11px] font-light tracking-[0.25em] text-neutral-700 uppercase transition-colors hover:text-black lg:flex"
                 aria-label="Search Collection"
               >
                 <Search
@@ -254,19 +271,29 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>SEARCH</span>
               </button>
 
-              {/* Mobile Hamburger Menu */}
+              {/* Mobile Search Trigger */}
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                className="p-1.5 text-neutral-800 hover:text-black md:hidden"
-                aria-label="Open Navigation"
+                onClick={() => setSearchOpen(true)}
+                className="inline-flex cursor-pointer items-center justify-center p-1.5 text-neutral-800 transition-colors hover:text-black lg:hidden"
+                aria-label="Search"
               >
-                <Menu size={22} strokeWidth={1.5} />
+                <Search size={19} strokeWidth={1.5} />
               </button>
+
+              {user && isAdmin && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1 bg-neutral-100 px-2 py-1 text-[9px] font-medium tracking-[0.15em] text-neutral-900 transition-colors hover:bg-neutral-200 lg:hidden"
+                >
+                  <ShieldCheck size={11} className="text-amber-600" />
+                  <span className="xs:inline hidden sm:inline">ADMIN</span>
+                </Link>
+              )}
             </div>
 
             {/* Center: Hasibuan Design Logo */}
-            <div className="shrink-0 text-center">
+            <div className="flex shrink-0 justify-center text-center">
               <Link
                 href="/shop"
                 onClick={onLogoClick}
@@ -275,23 +302,13 @@ export const Header: React.FC<HeaderProps> = ({
                 <img
                   src={siteLogo || '/images/hasibuan-logo.png'}
                   alt={siteName}
-                  className="h-9 w-auto object-contain transition-opacity group-hover:opacity-85 sm:h-11 md:h-12"
+                  className="h-8 w-auto object-contain transition-opacity group-hover:opacity-85 sm:h-10 lg:h-12"
                 />
               </Link>
             </div>
 
-            {/* Right: Saved, Language Switcher, Admin Panel, Sign In / Account */}
-            <div className="flex flex-1 items-center justify-end gap-5 sm:gap-7">
-              {/* Mobile Search Icon */}
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="p-1.5 text-neutral-800 md:hidden"
-                aria-label="Search"
-              >
-                <Search size={18} strokeWidth={1.5} />
-              </button>
-
+            {/* Right: Language Switcher, Admin Panel, Sign In / Account */}
+            <div className="flex items-center justify-end gap-3 sm:gap-5 lg:flex-1 lg:gap-7">
               {/* Language Switcher */}
               <div className="hidden items-center sm:flex">
                 <LanguageSwitcher className="cursor-pointer p-0 text-[11px] font-light tracking-[0.2em] text-neutral-700 hover:text-black" />
@@ -301,7 +318,7 @@ export const Header: React.FC<HeaderProps> = ({
               {user && isAdmin && (
                 <Link
                   href="/admin"
-                  className="hidden items-center gap-1 bg-neutral-100 px-2.5 py-1 text-[10px] font-medium tracking-[0.2em] text-neutral-900 transition-colors hover:bg-neutral-200 md:flex"
+                  className="hidden items-center gap-1 bg-neutral-100 px-2.5 py-1 text-[10px] font-medium tracking-[0.2em] text-neutral-900 transition-colors hover:bg-neutral-200 lg:flex"
                 >
                   <ShieldCheck size={12} className="text-amber-600" />
                   <span>ADMIN</span>
@@ -314,11 +331,13 @@ export const Header: React.FC<HeaderProps> = ({
                   <button
                     type="button"
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="flex cursor-pointer items-center gap-1.5 text-[11px] font-light tracking-[0.25em] text-neutral-700 uppercase transition-colors hover:text-black"
+                    className="flex cursor-pointer items-center gap-1 text-[10px] font-light tracking-[0.16em] text-neutral-700 uppercase transition-colors hover:text-black sm:gap-1.5 sm:text-[11px] sm:tracking-[0.25em]"
                   >
-                    <User size={13} strokeWidth={1.5} />
-                    <span>{user.name.split(' ')[0]}</span>
-                    <ChevronDown size={10} />
+                    <User size={14} strokeWidth={1.5} className="shrink-0" />
+                    <span className="max-w-[68px] truncate sm:max-w-none">
+                      {user.name.split(' ')[0]}
+                    </span>
+                    <ChevronDown size={10} className="shrink-0" />
                   </button>
                   {userMenuOpen && (
                     <div className="absolute top-full right-0 z-50 mt-2 w-48 border border-neutral-200 bg-white py-2 text-neutral-900 shadow-xl">
@@ -361,9 +380,9 @@ export const Header: React.FC<HeaderProps> = ({
               ) : (
                 <Link
                   href="/login"
-                  className="flex items-center gap-1.5 text-[11px] font-light tracking-[0.25em] text-neutral-700 uppercase transition-colors hover:text-black"
+                  className="flex items-center gap-1 text-[10px] font-light tracking-[0.16em] whitespace-nowrap text-neutral-700 uppercase transition-colors hover:text-black sm:gap-1.5 sm:text-[11px] sm:tracking-[0.25em]"
                 >
-                  <User size={13} strokeWidth={1.5} />
+                  <User size={14} strokeWidth={1.5} className="shrink-0" />
                   <span>SIGN IN</span>
                 </Link>
               )}
@@ -463,6 +482,156 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
       </header>
 
+      {/* MOBILE BOTTOM DOWNBAR (Replaces navbar on mobile & tablet viewports) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200/90 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(0,0,0,0.06)] backdrop-blur-md select-none lg:hidden"
+      >
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch">
+          <Link
+            href="/shop"
+            onClick={() => setMobileMenuOpen(false)}
+            className={cn(
+              'relative flex flex-col items-center justify-center gap-1 px-1 text-[9px] tracking-[0.12em] uppercase transition-colors',
+              isHomeRoute && !mobileMenuOpen
+                ? 'font-semibold text-neutral-950'
+                : 'font-light text-neutral-500 hover:text-neutral-900',
+            )}
+          >
+            <span
+              className={cn(
+                'absolute top-0 h-[2px] w-8 transition-colors',
+                isHomeRoute && !mobileMenuOpen
+                  ? 'bg-neutral-950'
+                  : 'bg-transparent',
+              )}
+            />
+            <HomeIcon
+              size={19}
+              strokeWidth={isHomeRoute && !mobileMenuOpen ? 2 : 1.5}
+            />
+            <span className="max-w-full truncate">
+              {t('shop.nav.home') !== 'shop.nav.home'
+                ? t('shop.nav.home')
+                : 'Home'}
+            </span>
+          </Link>
+
+          <Link
+            href="/shop/products"
+            onClick={() => setMobileMenuOpen(false)}
+            className={cn(
+              'relative flex flex-col items-center justify-center gap-1 px-1 text-[9px] tracking-[0.12em] uppercase transition-colors',
+              isProductsRoute && !mobileMenuOpen
+                ? 'font-semibold text-neutral-950'
+                : 'font-light text-neutral-500 hover:text-neutral-900',
+            )}
+          >
+            <span
+              className={cn(
+                'absolute top-0 h-[2px] w-8 transition-colors',
+                isProductsRoute && !mobileMenuOpen
+                  ? 'bg-neutral-950'
+                  : 'bg-transparent',
+              )}
+            />
+            <LayoutGrid
+              size={19}
+              strokeWidth={isProductsRoute && !mobileMenuOpen ? 2 : 1.5}
+            />
+            <span className="max-w-full truncate">
+              {t('shop.nav.products') !== 'shop.nav.products'
+                ? t('shop.nav.products')
+                : 'Products'}
+            </span>
+          </Link>
+
+          <Link
+            href="/shop/articles"
+            onClick={() => setMobileMenuOpen(false)}
+            className={cn(
+              'relative flex flex-col items-center justify-center gap-1 px-1 text-[9px] tracking-[0.12em] uppercase transition-colors',
+              isBlogRoute && !mobileMenuOpen
+                ? 'font-semibold text-neutral-950'
+                : 'font-light text-neutral-500 hover:text-neutral-900',
+            )}
+          >
+            <span
+              className={cn(
+                'absolute top-0 h-[2px] w-8 transition-colors',
+                isBlogRoute && !mobileMenuOpen
+                  ? 'bg-neutral-950'
+                  : 'bg-transparent',
+              )}
+            />
+            <BookOpen
+              size={19}
+              strokeWidth={isBlogRoute && !mobileMenuOpen ? 2 : 1.5}
+            />
+            <span className="max-w-full truncate">
+              {t('shop.nav.blog') !== 'shop.nav.blog'
+                ? t('shop.nav.blog')
+                : 'Blog'}
+            </span>
+          </Link>
+
+          <Link
+            href="/shop/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className={cn(
+              'relative flex flex-col items-center justify-center gap-1 px-1 text-[9px] tracking-[0.12em] uppercase transition-colors',
+              isContactRoute && !mobileMenuOpen
+                ? 'font-semibold text-neutral-950'
+                : 'font-light text-neutral-500 hover:text-neutral-900',
+            )}
+          >
+            <span
+              className={cn(
+                'absolute top-0 h-[2px] w-8 transition-colors',
+                isContactRoute && !mobileMenuOpen
+                  ? 'bg-neutral-950'
+                  : 'bg-transparent',
+              )}
+            />
+            <Phone
+              size={19}
+              strokeWidth={isContactRoute && !mobileMenuOpen ? 2 : 1.5}
+            />
+            <span className="max-w-full truncate">
+              {t('shop.nav.contact') !== 'shop.nav.contact'
+                ? t('shop.nav.contact')
+                : 'Contact'}
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className={cn(
+              'relative flex cursor-pointer flex-col items-center justify-center gap-1 px-1 text-[9px] tracking-[0.12em] uppercase transition-colors',
+              isMoreRoute
+                ? 'font-semibold text-neutral-950'
+                : 'font-light text-neutral-500 hover:text-neutral-900',
+            )}
+            aria-label="Open Navigation Menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            <span
+              className={cn(
+                'absolute top-0 h-[2px] w-8 transition-colors',
+                isMoreRoute ? 'bg-neutral-950' : 'bg-transparent',
+              )}
+            />
+            {mobileMenuOpen ? (
+              <X size={19} strokeWidth={2} />
+            ) : (
+              <Menu size={19} strokeWidth={isMoreRoute ? 2 : 1.5} />
+            )}
+            <span className="max-w-full truncate">Menu</span>
+          </button>
+        </div>
+      </nav>
+
       {/* 4. HASIBUAN MINIMALIST SEARCH OVERLAY MODAL */}
       <AnimatePresence>
         {searchOpen && (
@@ -495,7 +664,7 @@ export const Header: React.FC<HeaderProps> = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="ENTER PRODUCT NAME, COLLECTION, OR MATERIAL..."
-                    className="w-full bg-transparent pr-10 font-serif text-base tracking-[0.06em] text-neutral-900 uppercase placeholder:font-sans placeholder:text-neutral-300 focus:outline-none sm:text-xl"
+                    className="w-full bg-transparent pr-10 font-serif text-base tracking-[0.06em] text-neutral-900 uppercase placeholder:font-sans placeholder:text-xs placeholder:text-neutral-300 focus:outline-none sm:text-xl sm:placeholder:text-base"
                   />
                   {isSearching ? (
                     <Loader2

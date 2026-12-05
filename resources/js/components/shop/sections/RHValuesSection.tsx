@@ -13,7 +13,11 @@ import {
   Truck,
 } from 'lucide-react';
 import React from 'react';
-import { getSectionBgStyles, isDarkTheme, SectionBgOverlay } from './sectionBgHelper';
+import {
+  getSectionBgStyles,
+  isDarkTheme,
+  SectionBgOverlay,
+} from './sectionBgHelper';
 
 interface RHValuesSectionProps {
   badge?: string;
@@ -46,26 +50,26 @@ export const RHValuesSection: React.FC<RHValuesSectionProps> = ({
   return (
     <section
       className={cn(
-        'w-full py-20 md:py-28 px-6 sm:px-12 border-b transition-colors relative overflow-hidden',
-        !isCustom && 'bg-[#f6f5f3] border-neutral-200/80',
-        isCustom && isDark && 'text-white border-white/10',
-        isCustom && !isDark && 'text-neutral-900 border-neutral-200/80',
+        'relative w-full overflow-hidden border-b px-4 py-14 transition-colors sm:px-6 sm:py-20 md:px-12 md:py-28',
+        !isCustom && 'border-neutral-200/80 bg-[#f6f5f3]',
+        isCustom && isDark && 'border-white/10 text-white',
+        isCustom && !isDark && 'border-neutral-200/80 text-neutral-900',
       )}
       style={getSectionBgStyles(bgConfig)}
     >
       <SectionBgOverlay config={bgConfig} />
-      <div className="relative z-10 max-w-[1500px] mx-auto space-y-16">
+      <div className="relative z-10 mx-auto max-w-[1500px] space-y-10 sm:space-y-16">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-2xl mx-auto space-y-3"
+          className="mx-auto max-w-2xl space-y-3 text-center"
         >
           <span
             className={cn(
-              'text-[10px] md:text-xs tracking-[0.35em] uppercase font-light block',
+              'block text-[10px] font-light tracking-[0.35em] uppercase md:text-xs',
               isDark ? 'text-neutral-300' : 'text-neutral-500',
             )}
           >
@@ -73,7 +77,7 @@ export const RHValuesSection: React.FC<RHValuesSectionProps> = ({
           </span>
           <h2
             className={cn(
-              'font-serif text-2xl sm:text-4xl font-light tracking-[0.06em] uppercase',
+              'font-serif text-2xl font-light tracking-[0.06em] uppercase sm:text-4xl',
               isDark ? 'text-white' : 'text-neutral-900',
             )}
           >
@@ -81,7 +85,7 @@ export const RHValuesSection: React.FC<RHValuesSectionProps> = ({
           </h2>
           <div
             className={cn(
-              'w-12 h-[1px] mx-auto mt-4',
+              'mx-auto mt-4 h-[1px] w-12',
               isDark ? 'bg-neutral-500' : 'bg-neutral-400',
             )}
           />
@@ -101,7 +105,7 @@ export const RHValuesSection: React.FC<RHValuesSectionProps> = ({
               },
             },
           }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12"
+          className="grid grid-cols-1 gap-5 sm:gap-8 md:grid-cols-3 lg:gap-12"
         >
           {values.map((item, idx) => {
             const IconComponent = iconMap[item.icon] || CheckCircle2;
@@ -118,25 +122,25 @@ export const RHValuesSection: React.FC<RHValuesSectionProps> = ({
                   },
                 }}
                 className={cn(
-                  'border p-8 sm:p-10 flex flex-col items-center text-center space-y-4 transition-colors',
+                  'flex flex-col items-center space-y-3 border p-6 text-center transition-colors sm:space-y-4 sm:p-8 lg:p-10',
                   isDark
-                    ? 'bg-neutral-900/85 border-neutral-700/80 text-white backdrop-blur-sm'
-                    : 'bg-white border-neutral-200/80 text-neutral-900',
+                    ? 'border-neutral-700/80 bg-neutral-900/85 text-white backdrop-blur-sm'
+                    : 'border-neutral-200/80 bg-white text-neutral-900',
                 )}
               >
                 <div
                   className={cn(
-                    'p-3 border rounded-full mb-2',
+                    'mb-2 rounded-full border p-3',
                     isDark
-                      ? 'bg-neutral-800 border-neutral-700 text-neutral-200'
-                      : 'bg-neutral-50 border-neutral-200/60 text-neutral-700',
+                      ? 'border-neutral-700 bg-neutral-800 text-neutral-200'
+                      : 'border-neutral-200/60 bg-neutral-50 text-neutral-700',
                   )}
                 >
                   <IconComponent size={20} strokeWidth={1.5} />
                 </div>
                 <h3
                   className={cn(
-                    'font-serif text-lg tracking-[0.08em] uppercase font-medium',
+                    'font-serif text-lg font-medium tracking-[0.08em] uppercase',
                     isDark ? 'text-white' : 'text-neutral-900',
                   )}
                 >
@@ -144,7 +148,7 @@ export const RHValuesSection: React.FC<RHValuesSectionProps> = ({
                 </h3>
                 <p
                   className={cn(
-                    'text-xs sm:text-sm font-light leading-relaxed tracking-wide',
+                    'text-xs leading-relaxed font-light tracking-wide sm:text-sm',
                     isDark ? 'text-neutral-300' : 'text-neutral-600',
                   )}
                 >

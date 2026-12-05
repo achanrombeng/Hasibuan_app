@@ -50,10 +50,17 @@ export default function ProductShow({
 
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [prevProductId, setPrevProductId] = useState(product.id);
+
+  if (product.id !== prevProductId) {
+    setPrevProductId(product.id);
+    setSelectedImageIndex(0);
+    setIsZoomed(false);
+  }
 
   useEffect(() => {
     saveToRecentlyViewed(product);
-  }, [product.id]);
+  }, [product]);
 
   const images = product.images?.length ? product.images : [];
 
@@ -151,12 +158,12 @@ export default function ProductShow({
           <div className="h-[1px] w-full bg-neutral-200/60" />
 
           {/* Main Container */}
-          <div className="mx-auto max-w-[1780px] px-4 pt-6 pb-24 sm:px-8 md:px-12 lg:px-16">
+          <div className="mx-auto max-w-[1780px] px-4 pt-4 pb-12 sm:px-8 sm:pt-6 sm:pb-16 md:px-12 lg:px-16 lg:pb-24">
             {/* RH Architectural Breadcrumb & Back */}
             <RHBreadcrumb product={product} />
 
             {/* RH Main Hero Section: Left Gallery & Right Configurator Rail */}
-            <div className="mt-6 mb-20 grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16 xl:gap-20">
+            <div className="mt-4 mb-12 grid grid-cols-1 items-start gap-6 sm:mt-6 sm:mb-16 sm:gap-10 lg:mb-20 lg:grid-cols-12 lg:gap-16 xl:gap-20">
               {/* Left Column: RH Multi-View Gallery (7 cols on LG, 8 cols on XL) */}
               <div className="lg:col-span-7 xl:col-span-8">
                 <RHGallery
@@ -183,7 +190,7 @@ export default function ProductShow({
             )}
 
             {/* RH Stately Accordions: Details, Dimensions, Care, Delivery */}
-            <div className="mb-24 border-t border-neutral-200/80 pt-16">
+            <div className="mb-14 border-t border-neutral-200/80 pt-10 sm:mb-20 sm:pt-14 lg:mb-24 lg:pt-16">
               <RHEditorialAccordions product={product} />
             </div>
 
@@ -236,31 +243,37 @@ function RHBreadcrumb({ product }: { product: ApiProduct }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200/60 pb-5">
-      <nav className="flex flex-wrap items-center gap-2 text-[10px] font-light tracking-[0.25em] text-neutral-400 uppercase sm:text-[11px]">
-        <Link href="/shop" className="transition-colors hover:text-neutral-900">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-neutral-200/60 pb-4 sm:gap-4 sm:pb-5">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center gap-1.5 text-[10px] font-light tracking-[0.16em] text-neutral-400 uppercase sm:gap-2 sm:text-[11px] sm:tracking-[0.25em]"
+      >
+        <Link
+          href="/shop"
+          className="shrink-0 transition-colors hover:text-neutral-900"
+        >
           Home
         </Link>
-        <span className="text-neutral-300">/</span>
+        <span className="shrink-0 text-neutral-300">/</span>
         <Link
           href="/shop/products"
-          className="transition-colors hover:text-neutral-900"
+          className="shrink-0 transition-colors hover:text-neutral-900"
         >
           Catalog
         </Link>
         {product.category && (
           <>
-            <span className="text-neutral-300">/</span>
+            <span className="shrink-0 text-neutral-300">/</span>
             <Link
               href={`/shop/products?filter[category]=${product.category.slug}`}
-              className="transition-colors hover:text-neutral-900"
+              className="shrink-0 transition-colors hover:text-neutral-900"
             >
               {product.category.name}
             </Link>
           </>
         )}
-        <span className="text-neutral-300">/</span>
-        <span className="max-w-[320px] truncate font-normal text-neutral-800">
+        <span className="shrink-0 text-neutral-300">/</span>
+        <span className="max-w-full min-w-0 truncate font-normal text-neutral-800 sm:max-w-md">
           {product.name}
         </span>
       </nav>
@@ -268,7 +281,7 @@ function RHBreadcrumb({ product }: { product: ApiProduct }) {
       <button
         type="button"
         onClick={handleBack}
-        className="group inline-flex cursor-pointer items-center gap-2 text-[11px] font-light tracking-[0.2em] text-neutral-500 uppercase transition-colors hover:text-neutral-950"
+        className="group inline-flex cursor-pointer items-center gap-2 text-[10px] font-light tracking-[0.14em] text-neutral-500 uppercase transition-colors hover:text-neutral-950 sm:text-[11px] sm:tracking-[0.2em]"
       >
         <ArrowLeft
           size={13}
@@ -301,17 +314,17 @@ function RHGallery({
   const hasImages = images && images.length > 0;
 
   return (
-    <div className="flex flex-col-reverse gap-4 md:flex-row md:items-start md:gap-6">
+    <div className="flex flex-col-reverse gap-3 sm:gap-4 md:flex-row md:items-start md:gap-6">
       {/* Left Vertical Thumbnail Strip (Desktop) */}
       {images.length > 1 && (
-        <div className="no-scrollbar flex flex-row gap-3 overflow-x-auto md:w-24 md:flex-col md:overflow-visible">
+        <div className="no-scrollbar flex flex-row gap-2 overflow-x-auto pb-1 sm:gap-3 md:w-24 md:flex-col md:overflow-visible md:pb-0">
           {images.map((img, idx) => (
             <button
               key={img.id || idx}
               type="button"
               onClick={() => setSelectedIndex(idx)}
               className={cn(
-                'group relative aspect-square w-20 flex-shrink-0 cursor-pointer overflow-hidden border bg-white p-2 transition-all duration-200 md:w-full',
+                'group relative aspect-square w-16 flex-shrink-0 cursor-pointer overflow-hidden border bg-white p-1.5 transition-all duration-200 sm:w-20 sm:p-2 md:w-full',
                 idx === selectedIndex
                   ? 'border-neutral-950 shadow-xs ring-1 ring-neutral-950'
                   : 'border-neutral-200/80 opacity-70 hover:border-neutral-400 hover:opacity-100',
@@ -334,7 +347,7 @@ function RHGallery({
       <div className="relative flex-1">
         <div
           className={cn(
-            'group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border border-neutral-200/90 bg-white p-6 shadow-xs transition-all duration-300 sm:aspect-[16/11] sm:p-10 lg:aspect-[4/3] xl:aspect-[16/12]',
+            'group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border border-neutral-200/90 bg-white p-5 pt-11 pb-11 shadow-xs transition-all duration-300 sm:aspect-[16/11] sm:p-10 lg:aspect-[4/3] xl:aspect-[16/12]',
             hasImages ? 'cursor-zoom-in' : '',
           )}
           onClick={hasImages ? onZoom : undefined}
@@ -362,10 +375,10 @@ function RHGallery({
           )}
 
           {/* Top Indicators: Image Counter & Provenance Badge */}
-          <div className="pointer-events-none absolute top-4 right-4 left-4 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 border border-neutral-200 bg-white/95 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-neutral-700 uppercase backdrop-blur-sm">
-              <Sparkles size={11} className="text-neutral-500" />
-              <span>
+          <div className="pointer-events-none absolute top-2.5 right-2.5 left-2.5 flex items-center justify-between gap-2 sm:top-4 sm:right-4 sm:left-4">
+            <span className="inline-flex max-w-[70%] min-w-0 items-center gap-1.5 border border-neutral-200 bg-white/95 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-neutral-700 uppercase backdrop-blur-sm sm:max-w-none sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
+              <Sparkles size={11} className="shrink-0 text-neutral-500" />
+              <span className="truncate">
                 {product.is_featured
                   ? 'Featured Product'
                   : product.material ||
@@ -375,7 +388,7 @@ function RHGallery({
             </span>
 
             {hasImages && (
-              <span className="border border-neutral-200 bg-white/95 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-neutral-600 backdrop-blur-sm">
+              <span className="shrink-0 border border-neutral-200 bg-white/95 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-neutral-600 backdrop-blur-sm sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
                 0{selectedIndex + 1} / 0{images.length}
               </span>
             )}
@@ -383,14 +396,14 @@ function RHGallery({
 
           {/* Bottom Zoom Trigger */}
           {hasImages && (
-            <div className="pointer-events-none absolute right-4 bottom-4 flex items-center gap-2">
+            <div className="pointer-events-none absolute right-2.5 bottom-2.5 flex items-center gap-2 sm:right-4 sm:bottom-4">
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onZoom();
                 }}
-                className="pointer-events-auto inline-flex items-center gap-2 border border-neutral-200 bg-white/95 px-3.5 py-1.5 text-[10px] font-light tracking-[0.25em] text-neutral-800 uppercase shadow-xs backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white"
+                className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 border border-neutral-200 bg-white/95 px-2.5 py-1 text-[9px] font-light tracking-[0.16em] text-neutral-800 uppercase shadow-xs backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-[10px] sm:tracking-[0.25em]"
               >
                 <Maximize2 size={12} />
                 <span>Expand View</span>
@@ -409,7 +422,7 @@ function RHGallery({
                     selectedIndex > 0 ? selectedIndex - 1 : images.length - 1,
                   );
                 }}
-                className="absolute top-1/2 left-3 -translate-y-1/2 border border-neutral-200 bg-white/90 p-2.5 text-neutral-700 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:opacity-100 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white"
+                className="absolute top-1/2 left-2 -translate-y-1/2 cursor-pointer border border-neutral-200 bg-white/90 p-2 text-neutral-700 opacity-85 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white sm:left-3 sm:p-2.5 md:opacity-0 md:group-hover:opacity-100"
                 aria-label="Previous photograph"
               >
                 <ChevronLeft size={16} />
@@ -422,7 +435,7 @@ function RHGallery({
                     selectedIndex < images.length - 1 ? selectedIndex + 1 : 0,
                   );
                 }}
-                className="absolute top-1/2 right-3 -translate-y-1/2 border border-neutral-200 bg-white/90 p-2.5 text-neutral-700 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-200 group-hover:opacity-100 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white"
+                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer border border-neutral-200 bg-white/90 p-2 text-neutral-700 opacity-85 shadow-sm backdrop-blur-sm transition-all duration-200 hover:border-neutral-900 hover:bg-neutral-950 hover:text-white sm:right-3 sm:p-2.5 md:opacity-0 md:group-hover:opacity-100"
                 aria-label="Next photograph"
               >
                 <ChevronRight size={16} />
@@ -433,7 +446,7 @@ function RHGallery({
 
         {/* Photographic Caption / Angle Indicator */}
         {hasImages && images[selectedIndex]?.alt_text && (
-          <p className="mt-3 text-center font-mono text-[11px] tracking-wider text-neutral-400 uppercase">
+          <p className="mt-2.5 text-center font-mono text-[10px] tracking-wider text-neutral-400 uppercase sm:mt-3 sm:text-[11px]">
             {images[selectedIndex]?.alt_text}
           </p>
         )}
@@ -489,20 +502,20 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
   };
 
   return (
-    <div className="flex flex-col space-y-6 border border-neutral-200/90 bg-white p-7 shadow-xs sm:p-9">
+    <div className="flex flex-col space-y-5 border border-neutral-200/90 bg-white p-4 shadow-xs sm:space-y-6 sm:p-7 lg:p-9">
       {/* 1. Collection Header & Model Identity */}
-      <div className="space-y-2 border-b border-neutral-200/70 pb-5">
-        <div className="flex items-center justify-between text-[10px] font-light tracking-[0.3em] text-neutral-400 uppercase">
+      <div className="space-y-2 border-b border-neutral-200/70 pb-4 sm:pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] font-light tracking-[0.18em] text-neutral-400 uppercase sm:tracking-[0.3em]">
           <span>{product.category?.name || 'Exclusive Living Collection'}</span>
           {product.sku && <span>ITEM # {product.sku}</span>}
         </div>
 
         {/* Stately Serif Title */}
-        <h1 className="font-serif text-3xl leading-[1.14] font-light tracking-[0.04em] text-neutral-900 uppercase sm:text-4xl lg:text-[38px]">
+        <h1 className="font-serif text-2xl leading-[1.18] font-light tracking-[0.04em] break-words text-neutral-900 uppercase sm:text-3xl lg:text-[38px] lg:leading-[1.14]">
           {product.name}
         </h1>
 
-        <p className="text-[11px] font-light tracking-[0.2em] text-neutral-500 uppercase">
+        <p className="text-[10px] font-light tracking-[0.14em] text-neutral-500 uppercase sm:text-[11px] sm:tracking-[0.2em]">
           {product.material
             ? `Handcrafted • ${product.material}`
             : product.category?.name
@@ -512,7 +525,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
 
         {/* In Stock & Ready to Ship Banner */}
         <div className="mt-3 flex items-center gap-2 pt-1">
-          <span className="relative flex h-2 w-2">
+          <span className="relative flex h-2 w-2 shrink-0">
             <span
               className={cn(
                 'absolute inline-flex h-full w-full animate-ping rounded-full opacity-75',
@@ -530,7 +543,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
               )}
             />
           </span>
-          <span className="text-[11px] font-medium tracking-[0.18em] text-neutral-800 uppercase">
+          <span className="text-[10px] leading-snug font-medium tracking-[0.12em] text-neutral-800 uppercase sm:text-[11px] sm:tracking-[0.18em]">
             {product.is_in_stock === false
               ? 'Out of Stock • Made to Order Inquiries Welcome'
               : 'In Stock & Ready for Immediate Delivery'}
@@ -547,7 +560,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
 
       {/* 3. Finish / Material Selector Card */}
       <div className="space-y-2 border-t border-neutral-200/60 pt-4">
-        <div className="flex items-center justify-between text-[11px] tracking-[0.15em] uppercase">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] tracking-[0.12em] uppercase sm:text-[11px] sm:tracking-[0.15em]">
           <span className="font-light text-neutral-500">Finish / Texture:</span>
           <span className="font-medium text-neutral-900">
             {product.color || 'Natural Finish'}
@@ -555,7 +568,7 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
         </div>
 
         <div className="flex items-center gap-3 pt-1">
-          <div className="group relative flex w-full items-center gap-3 border border-neutral-950 bg-neutral-50/70 p-3 transition-all">
+          <div className="group relative flex w-full items-center gap-3 border border-neutral-950 bg-neutral-50/70 p-2.5 transition-all sm:p-3">
             {/* Dynamic Swatch Preview */}
             <div
               className="h-8 w-8 shrink-0 border border-neutral-300 bg-cover bg-center shadow-2xs"
@@ -566,11 +579,11 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
                 ),
               }}
             />
-            <div className="flex-1 text-left">
-              <span className="block text-[11px] font-medium tracking-wider text-neutral-900 uppercase">
+            <div className="min-w-0 flex-1 text-left">
+              <span className="block truncate text-[11px] font-medium tracking-wider text-neutral-900 uppercase">
                 {product.color || 'Natural Finish'}
               </span>
-              <span className="block text-[10px] font-light text-neutral-500">
+              <span className="block truncate text-[10px] font-light text-neutral-500">
                 {product.material || 'Solid Architectural Timber'}
               </span>
             </div>
@@ -581,11 +594,11 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
 
       {/* 4. Dimensions Selector Card */}
       <div className="space-y-2 border-t border-neutral-200/60 pt-4">
-        <div className="flex items-center justify-between text-[11px] tracking-[0.15em] uppercase">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] tracking-[0.12em] uppercase sm:text-[11px] sm:tracking-[0.15em]">
           <span className="font-light text-neutral-500">
             Scale &amp; Proportions:
           </span>
-          <span className="font-mono text-[11px] font-medium text-neutral-900">
+          <span className="font-mono text-[10px] font-medium text-neutral-900 sm:text-[11px]">
             {length && width && height
               ? `${length}L × ${width}W × ${height}H cm`
               : 'Standard Scale'}
@@ -593,24 +606,24 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
         </div>
 
         <div className="grid grid-cols-3 gap-2 pt-1 text-center font-mono text-[11px]">
-          <div className="border border-neutral-200 bg-neutral-50/50 p-2.5">
-            <span className="block text-[9px] tracking-wider text-neutral-400 uppercase">
+          <div className="border border-neutral-200 bg-neutral-50/50 p-2 sm:p-2.5">
+            <span className="block text-[8px] tracking-wider text-neutral-400 uppercase sm:text-[9px]">
               Length (P)
             </span>
             <span className="font-semibold text-neutral-900">
               {length ? `${length} cm` : '-'}
             </span>
           </div>
-          <div className="border border-neutral-200 bg-neutral-50/50 p-2.5">
-            <span className="block text-[9px] tracking-wider text-neutral-400 uppercase">
+          <div className="border border-neutral-200 bg-neutral-50/50 p-2 sm:p-2.5">
+            <span className="block text-[8px] tracking-wider text-neutral-400 uppercase sm:text-[9px]">
               Width (L)
             </span>
             <span className="font-semibold text-neutral-900">
               {width ? `${width} cm` : '-'}
             </span>
           </div>
-          <div className="border border-neutral-200 bg-neutral-50/50 p-2.5">
-            <span className="block text-[9px] tracking-wider text-neutral-400 uppercase">
+          <div className="border border-neutral-200 bg-neutral-50/50 p-2 sm:p-2.5">
+            <span className="block text-[8px] tracking-wider text-neutral-400 uppercase sm:text-[9px]">
               Height (T)
             </span>
             <span className="font-semibold text-neutral-900">
@@ -626,9 +639,9 @@ function RHProductSummary({ product }: RHProductSummaryProps) {
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex w-full items-center justify-center gap-3 border border-neutral-950 bg-neutral-950 px-6 py-4 text-center text-xs font-light tracking-[0.25em] text-white uppercase transition-all duration-300 hover:bg-neutral-800 active:scale-[0.99]"
+          className="group flex w-full items-center justify-center gap-2.5 border border-neutral-950 bg-neutral-950 px-4 py-3.5 text-center text-[11px] font-light tracking-[0.16em] text-white uppercase transition-all duration-300 hover:bg-neutral-800 active:scale-[0.99] sm:gap-3 sm:px-6 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
         >
-          <MessageCircle size={15} />
+          <MessageCircle size={15} className="shrink-0" />
           <span>Inquire with Design Concierge</span>
         </a>
 
@@ -668,11 +681,18 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
   // Additional Specifications from Form
   if (product.specifications) {
     if (Array.isArray(product.specifications)) {
-      product.specifications.forEach((item: any) => {
-        if (item && typeof item === 'object' && item.key && item.value) {
+      product.specifications.forEach((item: unknown) => {
+        if (
+          item &&
+          typeof item === 'object' &&
+          'key' in item &&
+          'value' in item &&
+          (item as Record<string, unknown>).key &&
+          (item as Record<string, unknown>).value
+        ) {
           specList.push({
-            label: String(item.key),
-            value: String(item.value),
+            label: String((item as Record<string, unknown>).key),
+            value: String((item as Record<string, unknown>).value),
           });
         }
       });
@@ -682,8 +702,8 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
           specList.push({
             label: k,
             value:
-              typeof v === 'object'
-                ? String((v as any).value || '')
+              typeof v === 'object' && v !== null && 'value' in v
+                ? String((v as Record<string, unknown>).value || '')
                 : String(v),
           });
         }
@@ -707,21 +727,21 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
   return (
     <div className="space-y-0 divide-y divide-neutral-200/80 border-b border-neutral-200/80">
       {/* 01. DETAILS & CRAFTSMANSHIP */}
-      <div className="py-6 sm:py-8">
+      <div className="py-5 sm:py-8">
         <button
           type="button"
           onClick={() => toggle('details')}
-          className="flex w-full cursor-pointer items-center justify-between text-left"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
         >
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-xs tracking-widest text-neutral-400">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <span className="shrink-0 font-mono text-xs tracking-widest text-neutral-400">
               01
             </span>
-            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
+            <h3 className="font-serif text-lg font-light tracking-[0.04em] text-neutral-900 uppercase sm:text-2xl sm:tracking-[0.06em]">
               Details &amp; Craftsmanship
             </h3>
           </div>
-          <span className="border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
+          <span className="shrink-0 border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
             {openSections.details ? <Minus size={14} /> : <Plus size={14} />}
           </span>
         </button>
@@ -735,11 +755,11 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="pt-6 sm:pt-8">
-                <div className="max-w-4xl space-y-4 text-xs leading-relaxed font-light text-neutral-700 sm:text-sm">
+              <div className="pt-5 sm:pt-8">
+                <div className="max-w-4xl space-y-4 overflow-x-hidden text-xs leading-relaxed font-light break-words text-neutral-700 sm:text-sm">
                   {product.description ? (
                     <div
-                      className="prose prose-neutral max-w-none whitespace-pre-line text-neutral-700"
+                      className="prose prose-neutral max-w-none overflow-x-auto whitespace-pre-line text-neutral-700 [&_img]:h-auto [&_img]:max-w-full [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto"
                       dangerouslySetInnerHTML={{
                         __html: product.description,
                       }}
@@ -758,21 +778,21 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
       </div>
 
       {/* 02. DIMENSIONS & SPECIFICATIONS */}
-      <div className="py-6 sm:py-8">
+      <div className="py-5 sm:py-8">
         <button
           type="button"
           onClick={() => toggle('dimensions')}
-          className="flex w-full cursor-pointer items-center justify-between text-left"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
         >
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-xs tracking-widest text-neutral-400">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <span className="shrink-0 font-mono text-xs tracking-widest text-neutral-400">
               02
             </span>
-            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
+            <h3 className="font-serif text-lg font-light tracking-[0.04em] text-neutral-900 uppercase sm:text-2xl sm:tracking-[0.06em]">
               Dimensions &amp; Specifications
             </h3>
           </div>
-          <span className="border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
+          <span className="shrink-0 border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
             {openSections.dimensions ? <Minus size={14} /> : <Plus size={14} />}
           </span>
         </button>
@@ -786,38 +806,38 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="space-y-6 pt-6 sm:pt-8">
+              <div className="space-y-5 pt-5 sm:space-y-6 sm:pt-8">
                 {/* 4-Item Dimension Header Grid */}
-                <div className="grid grid-cols-2 gap-3 font-mono text-xs sm:grid-cols-4">
-                  <div className="border border-neutral-200 bg-white p-4 text-center">
-                    <span className="block text-[10px] tracking-widest text-neutral-400 uppercase">
+                <div className="grid grid-cols-2 gap-2.5 font-mono text-xs sm:grid-cols-4 sm:gap-3">
+                  <div className="border border-neutral-200 bg-white p-3 text-center sm:p-4">
+                    <span className="block text-[9px] tracking-wider text-neutral-400 uppercase sm:text-[10px] sm:tracking-widest">
                       Length (Panjang)
                     </span>
-                    <span className="mt-1 block font-serif text-xl font-normal text-neutral-900">
+                    <span className="mt-1 block font-serif text-lg font-normal text-neutral-900 sm:text-xl">
                       {length ? `${length} cm` : '-'}
                     </span>
                   </div>
-                  <div className="border border-neutral-200 bg-white p-4 text-center">
-                    <span className="block text-[10px] tracking-widest text-neutral-400 uppercase">
+                  <div className="border border-neutral-200 bg-white p-3 text-center sm:p-4">
+                    <span className="block text-[9px] tracking-wider text-neutral-400 uppercase sm:text-[10px] sm:tracking-widest">
                       Width (Lebar)
                     </span>
-                    <span className="mt-1 block font-serif text-xl font-normal text-neutral-900">
+                    <span className="mt-1 block font-serif text-lg font-normal text-neutral-900 sm:text-xl">
                       {width ? `${width} cm` : '-'}
                     </span>
                   </div>
-                  <div className="border border-neutral-200 bg-white p-4 text-center">
-                    <span className="block text-[10px] tracking-widest text-neutral-400 uppercase">
+                  <div className="border border-neutral-200 bg-white p-3 text-center sm:p-4">
+                    <span className="block text-[9px] tracking-wider text-neutral-400 uppercase sm:text-[10px] sm:tracking-widest">
                       Height (Tinggi)
                     </span>
-                    <span className="mt-1 block font-serif text-xl font-normal text-neutral-900">
+                    <span className="mt-1 block font-serif text-lg font-normal text-neutral-900 sm:text-xl">
                       {height ? `${height} cm` : '-'}
                     </span>
                   </div>
-                  <div className="border border-neutral-200 bg-white p-4 text-center">
-                    <span className="block text-[10px] tracking-widest text-neutral-400 uppercase">
+                  <div className="border border-neutral-200 bg-white p-3 text-center sm:p-4">
+                    <span className="block text-[9px] tracking-wider text-neutral-400 uppercase sm:text-[10px] sm:tracking-widest">
                       Net Weight (Berat)
                     </span>
-                    <span className="mt-1 block font-serif text-xl font-normal text-neutral-900">
+                    <span className="mt-1 block font-serif text-lg font-normal text-neutral-900 sm:text-xl">
                       {product.weight ? `${product.weight} kg` : '-'}
                     </span>
                   </div>
@@ -825,7 +845,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
 
                 {/* Complete Specifications Table */}
                 {specList.length > 0 && (
-                  <div className="overflow-hidden border border-neutral-200/80 bg-white">
+                  <div className="overflow-x-auto border border-neutral-200/80 bg-white">
                     <table className="w-full text-left text-xs">
                       <tbody className="divide-y divide-neutral-200/70">
                         {specList.map((spec, idx) => (
@@ -835,10 +855,10 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
                               idx % 2 === 0 ? 'bg-white' : 'bg-neutral-50/40'
                             }
                           >
-                            <td className="w-1/3 border-r border-neutral-200/70 px-5 py-3 font-light tracking-wide text-neutral-500 uppercase">
+                            <td className="w-2/5 border-r border-neutral-200/70 px-3 py-2.5 font-light tracking-wide break-words text-neutral-500 uppercase sm:w-1/3 sm:px-5 sm:py-3">
                               {spec.label}
                             </td>
-                            <td className="px-5 py-3 font-medium text-neutral-900">
+                            <td className="px-3 py-2.5 font-medium break-words text-neutral-900 sm:px-5 sm:py-3">
                               {spec.value}
                             </td>
                           </tr>
@@ -854,21 +874,21 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
       </div>
 
       {/* 03. CARE & ENDURING BEAUTY */}
-      <div className="py-6 sm:py-8">
+      <div className="py-5 sm:py-8">
         <button
           type="button"
           onClick={() => toggle('care')}
-          className="flex w-full cursor-pointer items-center justify-between text-left"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
         >
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-xs tracking-widest text-neutral-400">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <span className="shrink-0 font-mono text-xs tracking-widest text-neutral-400">
               03
             </span>
-            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
+            <h3 className="font-serif text-lg font-light tracking-[0.04em] text-neutral-900 uppercase sm:text-2xl sm:tracking-[0.06em]">
               Care &amp; Enduring Maintenance
             </h3>
           </div>
-          <span className="border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
+          <span className="shrink-0 border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
             {openSections.care ? <Minus size={14} /> : <Plus size={14} />}
           </span>
         </button>
@@ -882,8 +902,8 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="grid grid-cols-1 gap-6 pt-6 text-xs leading-relaxed font-light text-neutral-600 sm:pt-8 md:grid-cols-3">
-                <div className="border border-neutral-200/80 bg-white p-5">
+              <div className="grid grid-cols-1 gap-4 pt-5 text-xs leading-relaxed font-light text-neutral-600 sm:gap-6 sm:pt-8 md:grid-cols-3">
+                <div className="border border-neutral-200/80 bg-white p-4 sm:p-5">
                   <h4 className="font-semibold tracking-wider text-neutral-900 uppercase">
                     Daily Dusting &amp; Wipe
                   </h4>
@@ -893,7 +913,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
                     solvents.
                   </p>
                 </div>
-                <div className="border border-neutral-200/80 bg-white p-5">
+                <div className="border border-neutral-200/80 bg-white p-4 sm:p-5">
                   <h4 className="font-semibold tracking-wider text-neutral-900 uppercase">
                     Material Preservation
                   </h4>
@@ -903,7 +923,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
                     embodying authentic organic warmth.
                   </p>
                 </div>
-                <div className="border border-neutral-200/80 bg-white p-5">
+                <div className="border border-neutral-200/80 bg-white p-4 sm:p-5">
                   <h4 className="font-semibold tracking-wider text-neutral-900 uppercase">
                     Climate Conditioning
                   </h4>
@@ -920,21 +940,21 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
       </div>
 
       {/* 04. WHITE GLOVE DELIVERY & PACKAGING */}
-      <div className="py-6 sm:py-8">
+      <div className="py-5 sm:py-8">
         <button
           type="button"
           onClick={() => toggle('delivery')}
-          className="flex w-full cursor-pointer items-center justify-between text-left"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
         >
-          <div className="flex items-center gap-4">
-            <span className="font-mono text-xs tracking-widest text-neutral-400">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <span className="shrink-0 font-mono text-xs tracking-widest text-neutral-400">
               04
             </span>
-            <h3 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-2xl">
+            <h3 className="font-serif text-lg font-light tracking-[0.04em] text-neutral-900 uppercase sm:text-2xl sm:tracking-[0.06em]">
               Delivery &amp; Crated Packaging
             </h3>
           </div>
-          <span className="border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
+          <span className="shrink-0 border border-neutral-200 p-1 text-neutral-600 transition-colors hover:border-neutral-900 hover:text-neutral-900">
             {openSections.delivery ? <Minus size={14} /> : <Plus size={14} />}
           </span>
         </button>
@@ -948,7 +968,7 @@ function RHEditorialAccordions({ product }: { product: ApiProduct }) {
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="space-y-4 pt-6 text-xs leading-relaxed font-light text-neutral-600 sm:pt-8">
+              <div className="space-y-4 pt-5 text-xs leading-relaxed font-light text-neutral-600 sm:pt-8">
                 <div className="flex items-start gap-3">
                   <Truck
                     size={18}
@@ -989,13 +1009,13 @@ function RHCollectionBundleSection({
   return (
     <section
       id="collection-items"
-      className="mb-20 border-t border-neutral-200/80 pt-16"
+      className="mb-14 border-t border-neutral-200/80 pt-10 sm:mb-20 sm:pt-16"
     >
-      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
-        <span className="text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase">
+      <div className="mx-auto mb-7 max-w-2xl space-y-2 text-center sm:mb-10">
+        <span className="text-[10px] font-light tracking-[0.28em] text-neutral-400 uppercase sm:tracking-[0.35em]">
           The Curated Suite
         </span>
-        <h2 className="font-serif text-2xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
+        <h2 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
           Pieces in the {collectionName}
         </h2>
         <p className="text-xs font-light text-neutral-500">
@@ -1004,7 +1024,7 @@ function RHCollectionBundleSection({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
         {linkedProducts.map((item, idx) => {
           const imgUrl =
             item.primary_image?.image_url || item.images?.[0]?.image_url;
@@ -1016,7 +1036,7 @@ function RHCollectionBundleSection({
             >
               <Link
                 href={`/shop/products/${item.slug}`}
-                className="relative aspect-4/3 w-full overflow-hidden bg-neutral-50 p-4"
+                className="relative aspect-4/3 w-full overflow-hidden bg-neutral-50 p-2.5 sm:p-4"
               >
                 {imgUrl ? (
                   <img
@@ -1034,30 +1054,30 @@ function RHCollectionBundleSection({
                 )}
               </Link>
 
-              <div className="flex flex-1 flex-col justify-between p-5">
+              <div className="flex flex-1 flex-col justify-between p-3 sm:p-5">
                 <div>
                   <span className="font-mono text-[9px] tracking-wider text-neutral-400 uppercase">
                     ITEM #{item.sku || '-'}
                   </span>
                   <Link
                     href={`/shop/products/${item.slug}`}
-                    className="mt-1 block font-serif text-base font-normal tracking-wide text-neutral-900 uppercase transition-colors hover:text-neutral-600"
+                    className="mt-1 line-clamp-2 block font-serif text-xs font-normal tracking-wide text-neutral-900 uppercase transition-colors hover:text-neutral-600 sm:text-base"
                   >
                     {item.name}
                   </Link>
                   {item.material && (
-                    <p className="mt-1 text-[11px] font-light text-neutral-500">
+                    <p className="mt-1 truncate text-[10px] font-light text-neutral-500 sm:text-[11px]">
                       {item.material}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-4 border-t border-neutral-100 pt-3">
+                <div className="mt-3 border-t border-neutral-100 pt-2.5 sm:mt-4 sm:pt-3">
                   <Link
                     href={`/shop/products/${item.slug}`}
-                    className="inline-flex items-center gap-1 text-[10px] font-light tracking-[0.2em] text-neutral-900 uppercase hover:underline"
+                    className="inline-flex items-center gap-1 text-[9px] font-light tracking-[0.16em] text-neutral-900 uppercase hover:underline sm:text-[10px] sm:tracking-[0.2em]"
                   >
-                    <span>View Specifications</span>
+                    <span>View Specs</span>
                     <ArrowRight size={11} />
                   </Link>
                 </div>
@@ -1075,12 +1095,12 @@ function RHCollectionBundleSection({
 // ============================================================================
 function RHRelatedProducts({ products }: { products: ApiProduct[] }) {
   return (
-    <section className="mb-20 border-t border-neutral-200/80 pt-16">
-      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
-        <span className="text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase">
+    <section className="mb-10 border-t border-neutral-200/80 pt-10 sm:mb-16 sm:pt-16">
+      <div className="mx-auto mb-6 max-w-2xl space-y-2 text-center sm:mb-10">
+        <span className="text-[10px] font-light tracking-[0.28em] text-neutral-400 uppercase sm:tracking-[0.35em]">
           Curated Harmonies
         </span>
-        <h2 className="font-serif text-2xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
+        <h2 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
           Complementary Pieces
         </h2>
         <p className="text-xs font-light text-neutral-500">
@@ -1089,7 +1109,7 @@ function RHRelatedProducts({ products }: { products: ApiProduct[] }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-4">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -1139,20 +1159,20 @@ function RHCustomerReviews({
   });
 
   return (
-    <section className="mb-20 border-t border-neutral-200/80 pt-16">
-      <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
-        <span className="text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase">
+    <section className="mb-14 border-t border-neutral-200/80 pt-10 sm:mb-20 sm:pt-16">
+      <div className="mx-auto mb-7 max-w-2xl space-y-2 text-center sm:mb-10">
+        <span className="text-[10px] font-light tracking-[0.28em] text-neutral-400 uppercase sm:tracking-[0.35em]">
           Patron Experiences
         </span>
-        <h2 className="font-serif text-2xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
+        <h2 className="font-serif text-xl font-light tracking-[0.06em] text-neutral-900 uppercase sm:text-3xl">
           Client Reflections
         </h2>
       </div>
 
-      <div className="grid gap-10 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3 md:gap-10">
         {/* Rating Summary Column */}
-        <div className="space-y-4 border border-neutral-200/90 bg-white p-6 text-center sm:p-8">
-          <span className="font-serif text-5xl font-light text-neutral-900">
+        <div className="space-y-4 border border-neutral-200/90 bg-white p-5 text-center sm:p-8">
+          <span className="font-serif text-4xl font-light text-neutral-900 sm:text-5xl">
             {averageRating ? averageRating.toFixed(1) : '5.0'}
           </span>
           <div className="flex justify-center gap-1">
@@ -1195,17 +1215,17 @@ function RHCustomerReviews({
         </div>
 
         {/* Reviews List */}
-        <div className="space-y-4 md:col-span-2">
+        <div className="space-y-3 sm:space-y-4 md:col-span-2">
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="space-y-3 border border-neutral-200/80 bg-white p-6"
+              className="space-y-2.5 border border-neutral-200/80 bg-white p-4 sm:space-y-3 sm:p-6"
             >
-              <div className="flex items-center justify-between">
-                <span className="font-serif text-base font-normal text-neutral-900 uppercase">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-serif text-sm font-normal text-neutral-900 uppercase sm:text-base">
                   {rev.user?.name || 'Verified Patron'}
                 </span>
-                <div className="flex gap-0.5">
+                <div className="flex shrink-0 gap-0.5">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star
                       key={s}
@@ -1219,7 +1239,7 @@ function RHCustomerReviews({
                   ))}
                 </div>
               </div>
-              <p className="text-xs leading-relaxed font-light text-neutral-700 sm:text-sm">
+              <p className="text-xs leading-relaxed font-light break-words text-neutral-700 sm:text-sm">
                 &ldquo;{rev.comment}&rdquo;
               </p>
               <span className="block font-mono text-[10px] text-neutral-400">
@@ -1251,18 +1271,20 @@ function RHReviewForm({
   const [rating, setRating] = useState(existingReview?.rating || 0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState(existingReview?.comment || '');
+  const [prevReview, setPrevReview] = useState(existingReview);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
     text: string;
   } | null>(null);
 
-  useEffect(() => {
+  if (existingReview !== prevReview) {
+    setPrevReview(existingReview);
     if (existingReview) {
       setRating(existingReview.rating);
       setComment(existingReview.comment || '');
     }
-  }, [existingReview]);
+  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1361,7 +1383,7 @@ function RHReviewForm({
           rows={3}
           value={comment}
           onChange={(e) => setComment(e.target.value)}
-          className="w-full border border-neutral-200 p-2.5 text-xs text-neutral-900 focus:border-neutral-950 focus:outline-hidden"
+          className="w-full border border-neutral-200 p-2.5 text-base text-neutral-900 focus:border-neutral-950 focus:outline-hidden sm:text-xs"
           placeholder="Reflect on the craftsmanship and utility..."
           required
         />
@@ -1583,8 +1605,8 @@ function RHZoomModal({
       onClick={onClose}
     >
       {/* Top Header Bar */}
-      <div className="absolute top-5 right-5 left-5 z-20 flex items-center justify-between gap-4 text-white/70 sm:top-6 sm:right-6 sm:left-6">
-        <div className="truncate font-serif text-xs tracking-[0.2em] text-white uppercase sm:text-sm">
+      <div className="absolute top-3 right-3 left-3 z-20 flex items-center justify-between gap-3 text-white/70 sm:top-6 sm:right-6 sm:left-6 sm:gap-4">
+        <div className="min-w-0 truncate font-serif text-xs tracking-[0.14em] text-white uppercase sm:text-sm sm:tracking-[0.2em]">
           {productTitle} &bull;{' '}
           <span className="font-mono text-xs text-white/50">
             {formattedIndex} of {formattedTotal}
@@ -1620,7 +1642,7 @@ function RHZoomModal({
       <div
         ref={frameRef}
         className={cn(
-          'relative flex max-h-[76vh] max-w-[86vw] items-center justify-center overflow-hidden bg-white p-4 select-none sm:max-h-[80vh] sm:max-w-[82vw] sm:p-8',
+          'relative flex max-h-[70vh] max-w-[90vw] items-center justify-center overflow-hidden bg-white p-3 select-none sm:max-h-[80vh] sm:max-w-[82vw] sm:p-8',
           zoom > MIN_LIGHTBOX_ZOOM
             ? isDragging
               ? 'cursor-grabbing'
@@ -1644,7 +1666,7 @@ function RHZoomModal({
             transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
           }}
           className={cn(
-            'max-h-[68vh] max-w-[78vw] object-contain sm:max-h-[72vh] sm:max-w-[74vw]',
+            'max-h-[62vh] max-w-[82vw] object-contain sm:max-h-[72vh] sm:max-w-[74vw]',
             isDragging
               ? 'transition-none'
               : 'transition-transform duration-200 ease-out',

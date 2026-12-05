@@ -10,11 +10,18 @@ interface AdminLayoutProps {
   breadcrumbs?: BreadcrumbItem[];
 }
 
+interface FlashMessages {
+  success?: string;
+  error?: string;
+  info?: string;
+  warning?: string;
+}
+
 export default function AdminLayout({
   children,
   breadcrumbs = [],
 }: PropsWithChildren<AdminLayoutProps>) {
-  const { flash } = usePage().props as any;
+  const { flash } = usePage<{ flash?: FlashMessages }>().props;
 
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -65,7 +72,7 @@ export default function AdminLayout({
       {/* Main Content */}
       <div
         className={cn(
-          'min-h-screen transition-all duration-300',
+          'min-h-screen min-w-0 overflow-x-clip transition-all duration-300',
           collapsed ? 'lg:pl-20' : 'lg:pl-72',
         )}
       >
@@ -76,7 +83,9 @@ export default function AdminLayout({
         />
 
         {/* Page Content */}
-        <main className="mx-auto max-w-[1720px] p-6 sm:p-8 lg:p-10">{children}</main>
+        <main className="mx-auto max-w-[1720px] p-4 sm:p-6 lg:p-10">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -46,6 +46,38 @@ interface ArticlesIndexProps {
   statuses: Array<{ value: string; label: string }>;
 }
 
+interface ArticleActionButtonsProps {
+  article: Article;
+  onDelete: (article: Article) => void;
+}
+
+function ArticleActionButtons({
+  article,
+  onDelete,
+}: ArticleActionButtonsProps) {
+  return (
+    <div className="flex justify-end gap-2">
+      <Link
+        href={`/admin/articles/${article.id}/edit`}
+        aria-label={`Edit article ${article.title}`}
+      >
+        <Button variant="outline" size="sm" className="cursor-pointer">
+          <Pencil className="h-4 w-4" />
+        </Button>
+      </Link>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onDelete(article)}
+        aria-label={`Delete article ${article.title}`}
+        className="cursor-pointer text-red-600 hover:text-red-700"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
+
 export default function ArticlesIndex({
   articles,
   filters = {},
@@ -107,34 +139,48 @@ export default function ArticlesIndex({
     );
   };
 
+  const getAuthorName = (author: Article['author']) =>
+    typeof author === 'object' ? author?.name || '-' : author || '-';
+
+  const formatPublishDate = (publishedAt: string | null) =>
+    publishedAt
+      ? new Date(publishedAt).toLocaleDateString('en-US', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : '-';
+
   return (
     <AdminLayout breadcrumbs={[{ title: 'Articles', href: '/admin/articles' }]}>
       <Head title="Articles" />
 
-      <div className="flex h-[calc(100dvh-5.5rem)] flex-col gap-4 sm:h-[calc(100dvh-7rem)] sm:gap-6">
+      <div className="flex flex-col gap-4 lg:h-[calc(100dvh-9rem)] lg:gap-6">
         {/* Fixed Top Section (Header & Filters) */}
-        <div className="shrink-0 space-y-4 sm:space-y-6">
+        <div className="shrink-0 space-y-4 lg:space-y-5">
           {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-terra-900">Articles</h1>
-              <p className="mt-1 text-sm text-terra-500">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-terra-900 sm:text-2xl">
+                Articles
+              </h1>
+              <p className="mt-0.5 text-xs text-terra-500 sm:mt-1 sm:text-sm">
                 Manage blog articles and news
               </p>
             </div>
-            <Link href="/admin/articles/create">
-              <Button className="flex items-center gap-2">
-                <Plus className="h-4 w-4" />
+            <Link href="/admin/articles/create" className="shrink-0">
+              <Button className="flex cursor-pointer items-center gap-2 whitespace-nowrap">
+                <Plus className="h-4 w-4 shrink-0" />
                 Create Article
               </Button>
             </Link>
           </div>
 
           {/* Search & Filter Bar */}
-          <div className="rounded-2xl border border-neutral-100 bg-white p-4 shadow-sm md:p-6">
+          <div className="rounded-2xl border border-neutral-100 bg-white p-3.5 shadow-sm sm:p-4 md:p-6">
             <form
               onSubmit={handleFilter}
-              className="flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3"
             >
               <div className="relative flex-1">
                 <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
@@ -143,14 +189,14 @@ export default function ArticlesIndex({
                   placeholder="Search article..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 py-2.5 pr-4 pl-10 text-sm text-neutral-900 transition-all placeholder:text-neutral-400 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
+                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 py-2.5 pr-4 pl-10 text-base text-neutral-900 transition-all placeholder:text-sm placeholder:text-neutral-400 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none sm:text-sm"
                 />
               </div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2 sm:shrink-0 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => setShowFilters(!showFilters)}
-                  className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium shadow-sm transition-colors ${
+                  className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium shadow-sm transition-colors sm:flex-none ${
                     showFilters
                       ? 'border-neutral-300 bg-neutral-100 text-neutral-900'
                       : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'
@@ -160,7 +206,7 @@ export default function ArticlesIndex({
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center rounded-xl bg-neutral-900 px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-black active:scale-[0.98]"
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-black active:scale-[0.98] sm:flex-none sm:px-6"
                 >
                   Search
                 </button>
@@ -168,7 +214,7 @@ export default function ArticlesIndex({
             </form>
 
             {showFilters && (
-              <div className="mt-4 grid grid-cols-1 gap-4 border-t border-neutral-100 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 <div>
                   <label className="mb-1 block text-xs font-semibold tracking-wider text-neutral-500 uppercase">
                     Status
@@ -176,7 +222,7 @@ export default function ArticlesIndex({
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
-                    className="w-full cursor-pointer rounded-xl border border-neutral-200 bg-neutral-50/50 p-2.5 text-sm text-neutral-900 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
+                    className="w-full cursor-pointer rounded-xl border border-neutral-200 bg-neutral-50/50 p-2.5 text-base text-neutral-900 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none sm:text-sm"
                   >
                     <option value="all">All Statuses</option>
                     {statuses.map((s) => (
@@ -190,14 +236,14 @@ export default function ArticlesIndex({
                   <button
                     type="button"
                     onClick={() => handleFilter()}
-                    className="flex-1 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-black sm:flex-none"
+                    className="flex-1 cursor-pointer rounded-xl bg-neutral-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-black sm:flex-none"
                   >
                     Apply
                   </button>
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="flex-1 rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 sm:flex-none"
+                    className="flex-1 cursor-pointer rounded-xl border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 sm:flex-none"
                   >
                     Reset
                   </button>
@@ -207,25 +253,63 @@ export default function ArticlesIndex({
           </div>
         </div>
 
-        {/* Scrollable Table Container */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm">
-          <div className="flex-1 overflow-y-auto">
+        {/* Articles Card List & Scrollable Table Container */}
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200/80 bg-white shadow-sm lg:min-h-0 lg:flex-1">
+          {/* Mobile Card List */}
+          <div className="divide-y divide-neutral-100 md:hidden">
+            {articles.data.length === 0 ? (
+              <div className="px-4 py-12 text-center">
+                <FileText className="mx-auto h-10 w-10 text-gray-400" />
+                <p className="mt-2 text-sm text-gray-500">No articles found</p>
+              </div>
+            ) : (
+              articles.data.map((article) => (
+                <div key={article.id} className="space-y-2.5 p-4">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <Link
+                      href={`/admin/articles/${article.id}/edit`}
+                      className="min-w-0 flex-1 text-sm font-semibold break-words text-terra-700 hover:text-terra-800"
+                    >
+                      {article.title}
+                    </Link>
+                    <div className="shrink-0">
+                      {getStatusBadge(article.status)}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-500">
+                      <span>{getAuthorName(article.author)}</span>
+                      <span aria-hidden="true">•</span>
+                      <span>{formatPublishDate(article.published_at)}</span>
+                    </div>
+                    <ArticleActionButtons
+                      article={article}
+                      onDelete={setArticleToDelete}
+                    />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop / Tablet Scrollable Table */}
+          <div className="hidden overflow-auto md:block lg:flex-1">
             <table className="w-full">
               <thead className="sticky top-0 z-10 border-b border-neutral-200 bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase lg:px-6">
                     Title
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase lg:px-6">
                     Author
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase lg:px-6">
                     Status
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase lg:px-6">
                     Publish Date
                   </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase lg:px-6">
                     Actions
                   </th>
                 </tr>
@@ -243,50 +327,28 @@ export default function ArticlesIndex({
                 ) : (
                   articles.data.map((article) => (
                     <tr key={article.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
+                      <td className="max-w-xs px-4 py-3.5 lg:max-w-md lg:px-6 lg:py-4">
                         <Link
                           href={`/admin/articles/${article.id}/edit`}
-                          className="font-medium text-terra-600 hover:text-terra-700"
+                          className="font-medium break-words text-terra-600 hover:text-terra-700"
                         >
                           {article.title}
                         </Link>
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
-                        {typeof article.author === 'object'
-                          ? article.author?.name
-                          : article.author || '-'}
+                      <td className="px-4 py-3.5 text-sm whitespace-nowrap text-gray-500 lg:px-6 lg:py-4">
+                        {getAuthorName(article.author)}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5 whitespace-nowrap lg:px-6 lg:py-4">
                         {getStatusBadge(article.status)}
                       </td>
-                      <td className="px-6 py-4 text-sm text-gray-500">
-                        {article.published_at
-                          ? new Date(article.published_at).toLocaleDateString(
-                              'en-US',
-                              {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric',
-                              },
-                            )
-                          : '-'}
+                      <td className="px-4 py-3.5 text-sm whitespace-nowrap text-gray-500 lg:px-6 lg:py-4">
+                        {formatPublishDate(article.published_at)}
                       </td>
-                      <td className="px-6 py-4 text-right text-sm">
-                        <div className="flex justify-end gap-2">
-                          <Link href={`/admin/articles/${article.id}/edit`}>
-                            <Button variant="outline" size="sm">
-                              <Pencil className="h-4 w-4" />
-                            </Button>
-                          </Link>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setArticleToDelete(article)}
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                      <td className="px-4 py-3.5 text-right text-sm whitespace-nowrap lg:px-6 lg:py-4">
+                        <ArticleActionButtons
+                          article={article}
+                          onDelete={setArticleToDelete}
+                        />
                       </td>
                     </tr>
                   ))
@@ -296,9 +358,10 @@ export default function ArticlesIndex({
           </div>
 
           {articles.data.length > 0 && (
-            <div className="shrink-0 border-t border-neutral-100 bg-white px-4 py-3 sm:px-6">
-              <Pagination pagination={articles} />
-            </div>
+            <Pagination
+              pagination={articles}
+              className="shrink-0 border-t border-neutral-100 bg-white px-4 py-3 sm:px-6"
+            />
           )}
         </div>
       </div>
@@ -308,17 +371,21 @@ export default function ArticlesIndex({
         open={!!articleToDelete}
         onOpenChange={() => setArticleToDelete(null)}
       >
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto p-4 sm:max-w-md sm:p-6">
+          <DialogHeader className="pr-6 text-left">
             <DialogTitle>Delete Article</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to delete article "{articleToDelete?.title}
-              "? This action cannot be undone.
+            <DialogDescription className="break-words">
+              Are you sure you want to delete article &quot;
+              {articleToDelete?.title}&quot;? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <DialogClose asChild>
-              <Button variant="outline" disabled={isDeleting}>
+              <Button
+                variant="outline"
+                disabled={isDeleting}
+                className="w-full cursor-pointer sm:w-auto"
+              >
                 Cancel
               </Button>
             </DialogClose>
@@ -326,6 +393,7 @@ export default function ArticlesIndex({
               variant="destructive"
               onClick={handleDelete}
               disabled={isDeleting}
+              className="w-full cursor-pointer sm:w-auto"
             >
               {isDeleting ? 'Deleting...' : 'Delete'}
             </Button>

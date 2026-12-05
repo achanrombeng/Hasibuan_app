@@ -212,10 +212,10 @@ export default function AdminSidebar({
     );
   };
 
-  const SidebarContent = ({ isMobile = false }: { isMobile?: boolean }) => (
+  const renderSidebarContent = (isMobile = false) => (
     <>
       {/* Logo */}
-      <div className="flex h-16 items-center justify-between border-b border-neutral-800/80 px-4">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-neutral-800/80 px-4">
         <Link
           href="/admin"
           className="flex items-center gap-3"
@@ -243,14 +243,18 @@ export default function AdminSidebar({
         </Link>
         {isMobile ? (
           <button
+            type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
+            aria-label="Close sidebar"
+            className="cursor-pointer rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         ) : (
           <button
+            type="button"
             onClick={() => setCollapsed(!collapsed)}
+            aria-label="Toggle sidebar"
             className={cn(
               'cursor-pointer rounded-lg p-1.5 text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white',
               collapsed && 'mx-auto',
@@ -294,7 +298,7 @@ export default function AdminSidebar({
       </nav>
 
       {/* Footer */}
-      <div className="border-t border-neutral-800/80 p-4">
+      <div className="border-t border-neutral-800/80 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <Link
           href="/"
           target="_blank"
@@ -326,11 +330,11 @@ export default function AdminSidebar({
       {/* Mobile Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-neutral-800/80 bg-[#111110] transition-transform duration-300 lg:hidden',
+          'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-neutral-800/80 bg-[#111110] transition-transform duration-300 lg:hidden',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <SidebarContent isMobile />
+        {renderSidebarContent(true)}
       </aside>
 
       {/* Desktop Sidebar */}
@@ -340,7 +344,7 @@ export default function AdminSidebar({
           collapsed ? 'w-20' : 'w-72',
         )}
       >
-        <SidebarContent />
+        {renderSidebarContent(false)}
       </aside>
     </>
   );

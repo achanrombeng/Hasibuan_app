@@ -7,19 +7,15 @@ import { useTranslation } from '@/hooks/use-translation';
 import AuthLayout from '@/layouts/auth-layout';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 
 interface LoginProps {
   status?: string;
   canResetPassword: boolean;
-  canRegister: boolean;
+  canRegister?: boolean;
 }
 
-export default function Login({
-  status,
-  canResetPassword,
-  canRegister,
-}: LoginProps) {
+export default function Login({ status, canResetPassword }: LoginProps) {
   const { t } = useTranslation();
 
   return (
@@ -42,12 +38,12 @@ export default function Login({
       >
         {({ processing, errors }) => (
           <>
-            <div className="grid gap-5">
+            <div className="grid gap-4 sm:gap-5">
               {/* Email Address */}
               <div className="grid gap-1.5">
                 <Label
                   htmlFor="email"
-                  className="text-[10px] tracking-[0.22em] uppercase font-medium text-neutral-700"
+                  className="text-[10px] font-medium tracking-[0.2em] text-neutral-700 uppercase sm:tracking-[0.22em]"
                 >
                   {t('auth.login.email_label')}
                 </Label>
@@ -60,24 +56,24 @@ export default function Login({
                   tabIndex={1}
                   autoComplete="email"
                   placeholder={t('auth.login.email_placeholder')}
-                  className="w-full border border-neutral-300/80 bg-neutral-50/40 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 focus:outline-none transition-all"
+                  className="w-full border border-neutral-300/80 bg-neutral-50/40 px-3.5 py-2.5 text-base text-neutral-900 transition-all placeholder:text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:ring-1 focus:ring-neutral-900 focus:outline-none sm:px-4 sm:py-3 sm:text-sm"
                 />
                 <InputError message={errors.email} />
               </div>
 
               {/* Password */}
               <div className="grid gap-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <Label
                     htmlFor="password"
-                    className="text-[10px] tracking-[0.22em] uppercase font-medium text-neutral-700"
+                    className="text-[10px] font-medium tracking-[0.2em] text-neutral-700 uppercase sm:tracking-[0.22em]"
                   >
                     {t('auth.login.password_label')}
                   </Label>
                   {canResetPassword && (
                     <TextLink
                       href={request()}
-                      className="text-[11px] tracking-wider uppercase text-neutral-500 hover:text-black transition-colors font-light"
+                      className="text-[10px] font-light tracking-wider text-neutral-500 uppercase transition-colors hover:text-black sm:text-[11px]"
                       tabIndex={5}
                     >
                       {t('auth.login.forgot_password')}
@@ -92,22 +88,22 @@ export default function Login({
                   tabIndex={2}
                   autoComplete="current-password"
                   placeholder={t('auth.login.password_placeholder')}
-                  className="w-full border border-neutral-300/80 bg-neutral-50/40 px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 focus:outline-none transition-all"
+                  className="w-full border border-neutral-300/80 bg-neutral-50/40 px-3.5 py-2.5 text-base text-neutral-900 transition-all placeholder:text-sm placeholder:text-neutral-400 focus:border-neutral-900 focus:bg-white focus:ring-1 focus:ring-neutral-900 focus:outline-none sm:px-4 sm:py-3 sm:text-sm"
                 />
                 <InputError message={errors.password} />
               </div>
 
               {/* Remember Me */}
-              <div className="flex items-center space-x-2.5 pt-1">
+              <div className="flex items-center gap-2.5 py-0.5">
                 <Checkbox
                   id="remember"
                   name="remember"
                   tabIndex={3}
-                  className="border-neutral-300 rounded-[2px] data-[state=checked]:border-neutral-900 data-[state=checked]:bg-neutral-900"
+                  className="rounded-[2px] border-neutral-300 data-[state=checked]:border-neutral-900 data-[state=checked]:bg-neutral-900"
                 />
                 <Label
                   htmlFor="remember"
-                  className="cursor-pointer text-xs font-light text-neutral-600 select-none"
+                  className="cursor-pointer text-xs leading-snug font-light text-neutral-600 select-none"
                 >
                   {t('auth.login.remember_me')}
                 </Label>
@@ -119,24 +115,11 @@ export default function Login({
                 tabIndex={4}
                 disabled={processing}
                 data-test="login-button"
-                className="mt-2 flex w-full items-center justify-center gap-2 bg-[#111111] hover:bg-black px-6 py-3.5 text-[11px] tracking-[0.28em] uppercase font-medium text-white shadow-sm transition-all duration-300 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                className="mt-1 flex w-full cursor-pointer items-center justify-center gap-2 bg-[#111111] px-6 py-3.5 text-[11px] font-medium tracking-[0.2em] text-white uppercase shadow-sm transition-all duration-300 hover:bg-black hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:mt-2 sm:tracking-[0.28em]"
               >
                 {processing && <Spinner className="text-white" />}
                 {t('auth.login.submit')}
               </button>
-
-              {/* Register Link */}
-              {canRegister && (
-                <div className="mt-4 pt-5 border-t border-neutral-100 text-center text-xs text-neutral-500 font-light">
-                  <span>{t('auth.login.no_account') || "Don't have an account?"}</span>{' '}
-                  <Link
-                    href="/register"
-                    className="font-medium text-neutral-900 hover:text-black tracking-[0.15em] uppercase text-[11px] underline underline-offset-4 ml-1 transition-colors"
-                  >
-                    {t('auth.login.register_link') || 'Register'}
-                  </Link>
-                </div>
-              )}
             </div>
           </>
         )}

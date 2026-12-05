@@ -33,7 +33,10 @@ export function WhatsAppButton({
   const defaultMessage =
     message || `Hello, I am interested in ${siteName} furniture collections`;
 
-  const positionClasses = position === 'bottom-right' ? 'right-6' : 'left-6';
+  const positionClasses =
+    position === 'bottom-right' ? 'right-4 lg:right-6' : 'left-4 lg:left-6';
+  const popupAlignmentClasses =
+    position === 'bottom-right' ? 'right-0' : 'left-0';
 
   // Don't render if no phone number
   if (!phoneNumber) {
@@ -46,14 +49,14 @@ export function WhatsAppButton({
   };
 
   return (
-    <div className={`fixed bottom-6 ${positionClasses} z-40`}>
+    <div className={`fixed bottom-20 lg:bottom-6 ${positionClasses} z-40`}>
       <AnimatePresence>
         {showChat && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="absolute right-0 bottom-20 mb-2 w-80 overflow-hidden rounded-sm bg-white shadow-2xl"
+            className={`absolute ${popupAlignmentClasses} bottom-16 mb-2 w-[calc(100vw-2rem)] max-w-80 overflow-hidden rounded-sm bg-white shadow-2xl lg:bottom-20`}
           >
             {/* Header */}
             <div className="flex items-center justify-between bg-[#075E54] p-4 text-white">
@@ -80,7 +83,8 @@ export function WhatsAppButton({
             <div className="min-h-[120px] bg-[#E5DDD5] p-4">
               <div className="max-w-[85%] rounded-lg bg-white p-3 shadow-sm">
                 <p className="text-sm text-terra-700">
-                  Hello! 👋 How can we help you today? Chat with our team for product catalogs, custom inquiries, or export orders.
+                  Hello! 👋 How can we help you today? Chat with our team for
+                  product catalogs, custom inquiries, or export orders.
                 </p>
                 <p className="mt-1 text-right text-[10px] text-terra-400">
                   Client Support
@@ -109,7 +113,7 @@ export function WhatsAppButton({
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 10 }}
-            className="absolute right-16 bottom-0 rounded-lg bg-white px-4 py-2 whitespace-nowrap shadow-lg"
+            className="absolute right-16 bottom-0 hidden rounded-lg bg-white px-4 py-2 whitespace-nowrap shadow-lg md:block"
           >
             <span className="text-sm text-terra-700">Need assistance?</span>
             <div className="absolute top-1/2 right-[-6px] h-0 w-0 -translate-y-1/2 border-t-[6px] border-b-[6px] border-l-[6px] border-t-transparent border-b-transparent border-l-white" />
@@ -124,9 +128,10 @@ export function WhatsAppButton({
         onMouseLeave={() => setIsTooltipVisible(false)}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-colors hover:bg-[#20BD5A]"
+        aria-label="WhatsApp Support"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-colors hover:bg-[#20BD5A] lg:h-14 lg:w-14"
       >
-        {showChat ? <X size={24} /> : <WhatsAppIcon size={28} />}
+        {showChat ? <X size={22} /> : <WhatsAppIcon size={25} />}
       </motion.button>
     </div>
   );

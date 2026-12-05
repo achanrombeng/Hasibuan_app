@@ -2,7 +2,11 @@ import { cn } from '@/lib/utils';
 import { ManifestoSettings, SectionBgConfig } from '@/types/shop';
 import { motion } from 'framer-motion';
 import React from 'react';
-import { getSectionBgStyles, isDarkTheme, SectionBgOverlay } from './sectionBgHelper';
+import {
+  getSectionBgStyles,
+  isDarkTheme,
+  SectionBgOverlay,
+} from './sectionBgHelper';
 
 interface RHManifestoSectionProps {
   bgConfig?: SectionBgConfig;
@@ -27,10 +31,10 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
   return (
     <section
       className={cn(
-        'w-full py-20 md:py-32 px-6 sm:px-12 text-center border-b transition-colors relative overflow-hidden',
-        !isCustom && 'bg-[#f6f5f3] border-neutral-200/80',
-        isCustom && isDark && 'text-white border-white/10',
-        isCustom && !isDark && 'text-neutral-900 border-neutral-200/80',
+        'relative w-full overflow-hidden border-b px-5 py-14 text-center transition-colors sm:px-12 sm:py-20 md:py-32',
+        !isCustom && 'border-neutral-200/80 bg-[#f6f5f3]',
+        isCustom && isDark && 'border-white/10 text-white',
+        isCustom && !isDark && 'border-neutral-200/80 text-neutral-900',
       )}
       style={getSectionBgStyles(bgConfig)}
     >
@@ -40,15 +44,15 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 max-w-3xl mx-auto space-y-6"
+        className="relative z-10 mx-auto max-w-3xl space-y-6"
       >
         <motion.span
-          initial={{ opacity: 0, letterSpacing: '0.2em' }}
-          whileInView={{ opacity: 1, letterSpacing: '0.4em' }}
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className={cn(
-            'text-[10px] md:text-xs uppercase font-light block',
+            'block text-[10px] font-light tracking-[0.22em] uppercase sm:tracking-[0.4em] md:text-xs',
             isDark ? 'text-neutral-300' : 'text-neutral-500',
           )}
         >
@@ -57,7 +61,7 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
 
         <blockquote
           className={cn(
-            'font-serif text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light tracking-[0.04em] leading-[1.25]',
+            'font-serif text-2xl leading-[1.25] font-light tracking-[0.04em] sm:text-3xl md:text-4xl lg:text-5xl',
             isDark ? 'text-white' : 'text-neutral-900',
           )}
         >
@@ -70,14 +74,14 @@ export const RHManifestoSection: React.FC<RHManifestoSectionProps> = ({
           viewport={{ once: true }}
           transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className={cn(
-            'w-12 h-[1px] mx-auto my-4 origin-center',
+            'mx-auto my-4 h-[1px] w-12 origin-center',
             isDark ? 'bg-neutral-500' : 'bg-neutral-400',
           )}
         />
 
         <p
           className={cn(
-            'text-xs sm:text-sm tracking-[0.08em] font-light leading-relaxed uppercase max-w-xl mx-auto',
+            'mx-auto max-w-xl text-xs leading-relaxed font-light tracking-[0.08em] uppercase sm:text-sm',
             isDark ? 'text-neutral-200' : 'text-neutral-600',
           )}
         >

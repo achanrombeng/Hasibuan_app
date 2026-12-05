@@ -1,4 +1,8 @@
-import { CarouselBannerSlide, HeroSettings, SectionBgConfig } from '@/types/shop';
+import {
+  CarouselBannerSlide,
+  HeroSettings,
+  SectionBgConfig,
+} from '@/types/shop';
 import { Link } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -118,8 +122,10 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
       {
         id: 'admin-hero',
         tag: heroSettings.badge || 'HASIBUAN CURATION',
-        title: `${heroSettings.title} ${heroSettings.title_highlight || ''}`.trim(),
-        subtitle: heroSettings.description || 'Pure Forms and Natural Materials',
+        title:
+          `${heroSettings.title} ${heroSettings.title_highlight || ''}`.trim(),
+        subtitle:
+          heroSettings.description || 'Pure Forms and Natural Materials',
         image: heroSettings.image_main,
         mediaType: heroSettings.media_type,
         primaryCtaText: 'EXPLORE COLLECTION',
@@ -143,8 +149,12 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
 
   return (
     <section
-      className="relative w-full h-[88vh] min-h-[620px] max-h-[960px] bg-black overflow-hidden select-none"
-      style={bgConfig?.type === 'color' && bgConfig.color ? { backgroundColor: bgConfig.color } : undefined}
+      className="relative h-[82svh] max-h-[960px] min-h-[540px] w-full overflow-hidden bg-black select-none sm:h-[88vh] sm:min-h-[620px]"
+      style={
+        bgConfig?.type === 'color' && bgConfig.color
+          ? { backgroundColor: bgConfig.color }
+          : undefined
+      }
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -155,7 +165,7 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
           style={{ backgroundImage: `url("${bgConfig.image}")` }}
         >
           <div
-            className="absolute inset-0 bg-black pointer-events-none"
+            className="pointer-events-none absolute inset-0 bg-black"
             style={{ opacity: (bgConfig.overlay ?? 40) / 100 }}
           />
         </div>
@@ -172,30 +182,30 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
             className="absolute inset-0 z-0"
           >
-          {slide.mediaType === 'video' ? (
-            <video
-              src={slide.image}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-full object-cover object-center filter brightness-[0.78]"
-            />
-          ) : (
-            <img
-              src={slide.image}
-              alt={slide.title}
-              className="w-full h-full object-cover object-center filter brightness-[0.78]"
-            />
-          )}
-          {/* Subtle gradient vignette for architectural depth */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/45 pointer-events-none" />
-        </motion.div>
-      </AnimatePresence>
+            {slide.mediaType === 'video' ? (
+              <video
+                src={slide.image}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-full w-full object-cover object-center brightness-[0.78] filter"
+              />
+            ) : (
+              <img
+                src={slide.image}
+                alt={slide.title}
+                className="h-full w-full object-cover object-center brightness-[0.78] filter"
+              />
+            )}
+            {/* Subtle gradient vignette for architectural depth */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/45" />
+          </motion.div>
+        </AnimatePresence>
       )}
 
       {/* Symmetrical Monumental Overlay Content */}
-      <div className="relative z-10 w-full h-full flex flex-col justify-end items-center pb-16 md:pb-24 px-6 text-center text-white">
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-end px-5 pb-20 text-center text-white sm:px-6 sm:pb-24">
         <AnimatePresence mode="wait">
           <motion.div
             key={slide.id + '-content'}
@@ -203,28 +213,28 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="max-w-4xl mx-auto flex flex-col items-center"
+            className="mx-auto flex max-w-4xl flex-col items-center"
           >
             {/* Architectural Category Tag */}
-            <span className="text-[11px] md:text-xs tracking-[0.35em] uppercase font-light text-neutral-300 mb-3 md:mb-4">
+            <span className="mb-2.5 text-[10px] font-light tracking-[0.25em] text-neutral-300 uppercase sm:mb-3 sm:text-[11px] sm:tracking-[0.35em] md:mb-4 md:text-xs">
               {slide.tag}
             </span>
 
             {/* Monumental Headline in Serif */}
-            <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal tracking-[0.08em] leading-[1.08] text-white uppercase max-w-4xl drop-shadow-sm mb-4 md:mb-6">
+            <h1 className="mb-3 max-w-4xl font-serif text-2xl leading-[1.12] font-normal tracking-[0.05em] text-white uppercase drop-shadow-sm sm:mb-4 sm:text-5xl sm:leading-[1.08] sm:tracking-[0.08em] md:mb-6 md:text-6xl lg:text-7xl">
               {slide.title}
             </h1>
 
             {/* Subtle Subtitle */}
-            <p className="font-sans text-xs sm:text-sm md:text-base font-light tracking-[0.14em] text-neutral-200/90 max-w-2xl mb-8 md:mb-10 uppercase">
+            <p className="mb-6 max-w-2xl font-sans text-xs font-light tracking-[0.1em] text-neutral-200/90 uppercase sm:mb-8 sm:text-sm sm:tracking-[0.14em] md:mb-10 md:text-base">
               {slide.subtitle}
             </p>
 
             {/* Sharp Architectural CTA Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+            <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-6">
               <Link
                 href={slide.primaryCtaHref}
-                className="w-64 sm:w-auto inline-flex items-center justify-center px-8 py-3.5 border border-white text-white text-[11px] md:text-xs tracking-[0.28em] uppercase font-medium bg-black/30 backdrop-blur-xs hover:bg-white hover:text-black transition-all duration-300"
+                className="inline-flex w-full max-w-xs items-center justify-center border border-white bg-black/30 px-6 py-3 text-[10px] font-medium tracking-[0.2em] text-white uppercase backdrop-blur-xs transition-all duration-300 hover:bg-white hover:text-black sm:w-auto sm:max-w-none sm:px-8 sm:py-3.5 sm:text-[11px] sm:tracking-[0.28em] md:text-xs"
               >
                 {slide.primaryCtaText}
               </Link>
@@ -233,14 +243,14 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={slide.onSecondaryClick}
-                  className="w-64 sm:w-auto inline-flex items-center justify-center px-8 py-3.5 border border-white/60 text-white/90 text-[11px] md:text-xs tracking-[0.28em] uppercase font-light hover:border-white hover:text-white hover:bg-white/10 transition-all duration-300 cursor-pointer"
+                  className="inline-flex w-full max-w-xs cursor-pointer items-center justify-center border border-white/60 px-6 py-3 text-[10px] font-light tracking-[0.2em] text-white/90 uppercase transition-all duration-300 hover:border-white hover:bg-white/10 hover:text-white sm:w-auto sm:max-w-none sm:px-8 sm:py-3.5 sm:text-[11px] sm:tracking-[0.28em] md:text-xs"
                 >
                   {slide.secondaryCtaText}
                 </button>
               ) : slide.secondaryCtaText && slide.secondaryCtaHref ? (
                 <Link
                   href={slide.secondaryCtaHref}
-                  className="w-64 sm:w-auto inline-flex items-center justify-center px-8 py-3.5 border border-white/60 text-white/90 text-[11px] md:text-xs tracking-[0.28em] uppercase font-light hover:border-white hover:text-white hover:bg-white/10 transition-all duration-300"
+                  className="inline-flex w-full max-w-xs items-center justify-center border border-white/60 px-6 py-3 text-[10px] font-light tracking-[0.2em] text-white/90 uppercase transition-all duration-300 hover:border-white hover:bg-white/10 hover:text-white sm:w-auto sm:max-w-none sm:px-8 sm:py-3.5 sm:text-[11px] sm:tracking-[0.28em] md:text-xs"
                 >
                   {slide.secondaryCtaText}
                 </Link>
@@ -250,27 +260,27 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
         </AnimatePresence>
 
         {/* Minimalist Lookbook Slide Navigation / Indicators */}
-        <div className="absolute bottom-6 md:bottom-8 left-0 right-0 px-8 flex items-center justify-between pointer-events-none">
+        <div className="pointer-events-none absolute right-0 bottom-5 left-0 flex items-center justify-between px-5 sm:bottom-6 sm:px-8 md:bottom-8">
           {/* Slide Numbers */}
-          <div className="pointer-events-auto text-[11px] tracking-[0.3em] font-mono font-light text-neutral-400">
+          <div className="pointer-events-auto font-mono text-[10px] font-light tracking-[0.2em] text-neutral-400 sm:text-[11px] sm:tracking-[0.3em]">
             0{currentSlide + 1} &nbsp;/&nbsp; 0{resolvedSlides.length}
           </div>
 
           {/* Minimalist Progress Indicators */}
-          <div className="pointer-events-auto flex items-center gap-2">
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
             {resolvedSlides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setCurrentSlide(idx)}
                 aria-label={`Go to slide ${idx + 1}`}
-                className="group py-2 px-1 focus:outline-none cursor-pointer"
+                className="group cursor-pointer px-1 py-2 focus:outline-none"
               >
                 <div
                   className={`h-[1.5px] transition-all duration-500 ${
                     idx === currentSlide
-                      ? 'w-10 bg-white'
-                      : 'w-4 bg-white/30 group-hover:bg-white/60'
+                      ? 'w-6 bg-white sm:w-10'
+                      : 'w-3 bg-white/30 group-hover:bg-white/60 sm:w-4'
                   }`}
                 />
               </button>
@@ -278,7 +288,7 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
           </div>
 
           {/* Subtle Arrows */}
-          <div className="pointer-events-auto flex items-center gap-3">
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() =>
@@ -288,7 +298,7 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
                 )
               }
               aria-label="Previous slide"
-              className="p-1.5 text-white/60 hover:text-white transition-colors cursor-pointer"
+              className="cursor-pointer p-1.5 text-white/60 transition-colors hover:text-white"
             >
               <ChevronLeft size={18} strokeWidth={1.5} />
             </button>
@@ -298,7 +308,7 @@ export const RHHeroSection: React.FC<RHHeroSectionProps> = ({
                 setCurrentSlide((prev) => (prev + 1) % resolvedSlides.length)
               }
               aria-label="Next slide"
-              className="p-1.5 text-white/60 hover:text-white transition-colors cursor-pointer"
+              className="cursor-pointer p-1.5 text-white/60 transition-colors hover:text-white"
             >
               <ChevronRight size={18} strokeWidth={1.5} />
             </button>

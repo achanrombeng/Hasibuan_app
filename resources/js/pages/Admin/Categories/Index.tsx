@@ -95,16 +95,20 @@ function CategoryTreeItem({
   return (
     <>
       <div
-        className={`group flex items-center gap-3 rounded-xl border border-terra-100 bg-white p-4 shadow-sm transition-all hover:shadow-md ${
-          level > 0 ? 'ml-8 border-l-4 border-l-wood/30' : ''
+        className={`group flex items-center gap-2.5 rounded-xl border border-terra-100 bg-white p-3 shadow-sm transition-all hover:shadow-md sm:gap-3 sm:p-4 ${
+          level > 0 ? 'ml-3 border-l-4 border-l-wood/30 sm:ml-6 md:ml-8' : ''
         }`}
       >
         {/* Expand/Collapse Button */}
         <button
+          type="button"
           onClick={() => hasChildren && toggleExpand(category.id)}
-          className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+          aria-label={
+            isExpanded ? 'Collapse subcategories' : 'Expand subcategories'
+          }
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors sm:h-8 sm:w-8 ${
             hasChildren
-              ? 'bg-terra-100 text-terra-600 hover:bg-terra-200'
+              ? 'cursor-pointer bg-terra-100 text-terra-600 hover:bg-terra-200'
               : 'cursor-default bg-terra-50 text-terra-300'
           }`}
           disabled={!hasChildren}
@@ -121,37 +125,37 @@ function CategoryTreeItem({
         </button>
 
         {/* Category Icon */}
-        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-wood/10">
+        <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-wood/10 sm:h-10 sm:w-10 sm:rounded-xl">
           {level === 0 ? (
-            <FolderTree className="h-5 w-5 text-wood" />
+            <FolderTree className="h-4 w-4 text-wood sm:h-5 sm:w-5" />
           ) : (
-            <Layers className="h-5 w-5 text-wood" />
+            <Layers className="h-4 w-4 text-wood sm:h-5 sm:w-5" />
           )}
         </div>
 
         {/* Category Info */}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate font-semibold text-terra-900">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <h3 className="min-w-0 truncate text-sm font-semibold text-terra-900 sm:text-base">
               {category.name}
             </h3>
             {/* Sort Order Badge */}
-            <span className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs font-medium text-neutral-600">
+            <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-neutral-600 sm:px-2 sm:text-xs">
               #{category.sort_order ?? 0}
             </span>
             {level === 0 && hasChildren && (
-              <span className="rounded-full bg-wood/10 px-2 py-0.5 text-xs font-medium text-wood">
+              <span className="shrink-0 rounded-full bg-wood/10 px-2 py-0.5 text-[10px] font-medium text-wood sm:text-xs">
                 {category.children.length} sub
               </span>
             )}
             {!category.is_active && (
-              <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-600">
+              <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-600 sm:text-xs">
                 Inactive
               </span>
             )}
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-sm text-terra-500">
+            <p className="text-xs text-terra-500 sm:text-sm">
               {category.products_count}{' '}
               {category.products_count === 1 ? 'product' : 'products'}
             </p>
@@ -164,11 +168,12 @@ function CategoryTreeItem({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-0.5 opacity-100 transition-opacity sm:gap-1 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
           <Link
             href={`/admin/categories/${category.id}/edit`}
             className="rounded-lg p-2 text-terra-500 transition-colors hover:bg-terra-100 hover:text-terra-700"
             title="Edit Category"
+            aria-label={`Edit ${category.name}`}
           >
             <Pencil className="h-4 w-4" />
           </Link>
@@ -178,8 +183,9 @@ function CategoryTreeItem({
               e.stopPropagation();
               onDeleteClick(category);
             }}
-            className="rounded-lg p-2 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600"
+            className="cursor-pointer rounded-lg p-2 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600"
             title="Delete Category"
+            aria-label={`Delete ${category.name}`}
           >
             <Trash2 className="h-4 w-4" />
           </button>
@@ -451,67 +457,69 @@ export default function CategoriesIndex({
     >
       <Head title="Manage Product Categories" />
 
-      <div className="flex h-[calc(100dvh-5.5rem)] flex-col gap-4 sm:h-[calc(100dvh-7rem)] sm:gap-6">
+      <div className="flex flex-col gap-4 lg:h-[calc(100dvh-9rem)] lg:gap-6">
         {/* Fixed Top Section */}
-        <div className="shrink-0 space-y-4 sm:space-y-6">
+        <div className="shrink-0 space-y-4 lg:space-y-5">
           {/* Header */}
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-terra-900">
+              <h1 className="text-xl font-bold text-terra-900 sm:text-2xl">
                 Manage Categories
               </h1>
-              <p className="mt-1 text-terra-500">
+              <p className="mt-0.5 text-xs text-terra-500 sm:mt-1 sm:text-sm">
                 Manage names, photos, and order of product categories in your
                 store
               </p>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={openReorderModal}
-                className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 font-medium text-neutral-700 shadow-sm transition-all hover:border-neutral-400 hover:bg-neutral-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-medium whitespace-nowrap text-neutral-700 shadow-sm transition-all hover:border-neutral-400 hover:bg-neutral-50 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
               >
-                <ArrowUpDown className="h-4 w-4 text-neutral-900" />
-                Reorder Categories
+                <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-neutral-900 sm:h-4 sm:w-4" />
+                <span>Reorder Categories</span>
               </button>
               <Link
                 href="/admin/categories/create"
-                className="inline-flex items-center gap-2 rounded-xl bg-wood-dark px-4 py-2.5 font-medium text-white shadow-sm transition-all hover:bg-wood"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-wood-dark px-3.5 py-2 text-xs font-medium whitespace-nowrap text-white shadow-sm transition-all hover:bg-wood sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
               >
-                <Plus className="h-5 w-5" />
-                Add Category
+                <Plus className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                <span>Add Category</span>
               </Link>
             </div>
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             {/* Total Categories */}
-            <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-terra-100">
-                  <Layers className="h-5 w-5 text-terra-600" />
+            <div className="rounded-2xl border border-terra-100 bg-white p-3 shadow-sm sm:p-4">
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-terra-100 sm:h-10 sm:w-10 sm:rounded-xl">
+                  <Layers className="h-4 w-4 text-terra-600 sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-terra-900">
+                <div className="min-w-0">
+                  <p className="text-lg font-bold text-terra-900 sm:text-2xl">
                     {totalCategories}
                   </p>
-                  <p className="text-sm text-terra-500">Total Categories</p>
+                  <p className="truncate text-[11px] text-terra-500 sm:text-sm">
+                    Total Categories
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* Total Products Linked */}
-            <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-wood/10">
-                  <Package className="h-5 w-5 text-wood" />
+            <div className="rounded-2xl border border-terra-100 bg-white p-3 shadow-sm sm:p-4">
+              <div className="flex items-center gap-2.5 sm:gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-wood/10 sm:h-10 sm:w-10 sm:rounded-xl">
+                  <Package className="h-4 w-4 text-wood sm:h-5 sm:w-5" />
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-terra-900">
+                <div className="min-w-0">
+                  <p className="text-lg font-bold text-terra-900 sm:text-2xl">
                     {totalProductsCount}
                   </p>
-                  <p className="text-sm text-terra-500">
+                  <p className="truncate text-[11px] text-terra-500 sm:text-sm">
                     Total Linked Products
                   </p>
                 </div>
@@ -520,10 +528,10 @@ export default function CategoriesIndex({
           </div>
 
           {/* Search & Filter Bar */}
-          <div className="rounded-2xl border border-neutral-200/80 bg-white p-3.5 shadow-sm">
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-3 shadow-sm sm:p-3.5">
             <form
               onSubmit={(e) => e.preventDefault()}
-              className="flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3"
             >
               <div className="relative flex-1">
                 <Search className="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-400" />
@@ -532,11 +540,11 @@ export default function CategoriesIndex({
                   placeholder="Search categories..."
                   value={search}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 py-2.5 pr-4 pl-10 text-sm text-neutral-900 transition-all placeholder:text-neutral-400 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
+                  className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 py-2.5 pr-4 pl-10 text-base text-neutral-900 transition-all placeholder:text-sm placeholder:text-neutral-400 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none sm:text-sm"
                 />
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="relative inline-flex items-center">
+                <div className="relative flex w-full items-center sm:inline-flex sm:w-auto">
                   <Filter className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-neutral-600" />
                   <select
                     aria-label="Sort by"
@@ -551,7 +559,7 @@ export default function CategoriesIndex({
                           | 'oldest',
                       )
                     }
-                    className="cursor-pointer appearance-none rounded-xl border border-neutral-200 bg-white py-2.5 pr-8 pl-9.5 text-sm font-medium text-neutral-700 shadow-sm transition-colors hover:bg-neutral-50 focus:border-wood focus:ring-2 focus:ring-wood/20 focus:outline-none"
+                    className="w-full cursor-pointer appearance-none rounded-xl border border-neutral-200 bg-white py-2.5 pr-8 pl-9.5 text-base font-medium text-neutral-700 shadow-sm transition-colors hover:bg-neutral-50 focus:border-wood focus:ring-2 focus:ring-wood/20 focus:outline-none sm:w-auto sm:text-sm"
                   >
                     <option value="custom">Custom Order</option>
                     <option value="name_asc">Name (A-Z)</option>
@@ -567,7 +575,7 @@ export default function CategoriesIndex({
         </div>
 
         {/* Scrollable Categories List */}
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
+        <div className="space-y-2.5 sm:space-y-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           {filteredCategories.map((category) => (
             <CategoryTreeItem
               key={category.id}
@@ -579,12 +587,12 @@ export default function CategoriesIndex({
           ))}
 
           {filteredCategories.length === 0 && (
-            <div className="rounded-2xl border border-terra-100 bg-white p-12 text-center shadow-sm">
-              <Layers className="mx-auto mb-4 h-12 w-12 text-terra-300" />
-              <h3 className="text-lg font-medium text-terra-900">
+            <div className="rounded-2xl border border-terra-100 bg-white p-8 text-center shadow-sm sm:p-12">
+              <Layers className="mx-auto mb-3 h-10 w-10 text-terra-300 sm:mb-4 sm:h-12 sm:w-12" />
+              <h3 className="text-base font-medium text-terra-900 sm:text-lg">
                 No categories found
               </h3>
-              <p className="mt-1 text-terra-500">
+              <p className="mt-1 text-xs text-terra-500 sm:text-sm">
                 {search
                   ? 'No categories matched your search'
                   : 'Get started by adding a new category'}
@@ -596,19 +604,19 @@ export default function CategoriesIndex({
         {/* Pagination */}
         <Pagination
           paginator={categories}
-          className="shrink-0 rounded-2xl border border-terra-100 bg-white px-6 py-3.5 shadow-sm"
+          className="shrink-0 rounded-2xl border border-terra-100 bg-white px-4 py-3.5 shadow-sm sm:px-6"
         />
       </div>
 
       {/* Reorder Categories Modal */}
       <Dialog open={reorderDialogOpen} onOpenChange={setReorderDialogOpen}>
-        <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <ArrowUpDown className="h-5 w-5 text-neutral-900" />
-              Reorder Categories (Navbar & List)
+        <DialogContent className="flex max-h-[90vh] max-w-[calc(100%-1.5rem)] flex-col p-4 sm:max-w-xl sm:p-6">
+          <DialogHeader className="pr-8 text-left">
+            <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <ArrowUpDown className="h-4 w-4 shrink-0 text-neutral-900 sm:h-5 sm:w-5" />
+              <span>Reorder Categories (Navbar &amp; List)</span>
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-xs sm:text-sm">
               Use the up (▲) and down (▼) arrow buttons to arrange category
               display order. This directly affects the navbar dropdown menu and
               shop catalog.
@@ -619,14 +627,14 @@ export default function CategoriesIndex({
             {reorderList.map((cat, idx) => (
               <div
                 key={cat.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5 transition-all hover:border-neutral-300 hover:bg-white"
+                className="flex items-center justify-between gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 transition-all hover:border-neutral-300 hover:bg-white sm:gap-3 sm:p-3.5"
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                   <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-neutral-900/15 text-xs font-bold text-neutral-900">
                     {idx + 1}
                   </span>
                   <div className="min-w-0 truncate">
-                    <p className="truncate font-semibold text-neutral-900">
+                    <p className="truncate text-sm font-semibold text-neutral-900 sm:text-base">
                       {cat.name}
                     </p>
                     <p className="text-xs text-neutral-500">
@@ -644,8 +652,9 @@ export default function CategoriesIndex({
                     type="button"
                     disabled={idx === 0}
                     onClick={() => moveItem(idx, 'up')}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30"
                     title="Move Up"
+                    aria-label={`Move ${cat.name} up`}
                   >
                     <ArrowUp className="h-4 w-4" />
                   </button>
@@ -653,8 +662,9 @@ export default function CategoriesIndex({
                     type="button"
                     disabled={idx === reorderList.length - 1}
                     onClick={() => moveItem(idx, 'down')}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-30"
                     title="Move Down"
+                    aria-label={`Move ${cat.name} down`}
                   >
                     <ArrowDown className="h-4 w-4" />
                   </button>
@@ -663,11 +673,11 @@ export default function CategoriesIndex({
             ))}
           </div>
 
-          <DialogFooter className="mt-4 gap-2 border-t border-neutral-100 pt-2">
+          <DialogFooter className="mt-4 gap-2 border-t border-neutral-100 pt-3">
             <DialogClose asChild>
               <button
                 type="button"
-                className="flex-1 rounded-xl border border-neutral-300 px-4 py-2.5 font-medium text-neutral-700 transition-colors hover:bg-neutral-50 sm:flex-none"
+                className="w-full cursor-pointer rounded-xl border border-neutral-300 px-4 py-2.5 font-medium text-neutral-700 transition-colors hover:bg-neutral-50 sm:w-auto"
               >
                 Cancel
               </button>
@@ -676,7 +686,7 @@ export default function CategoriesIndex({
               type="button"
               onClick={handleSaveOrder}
               disabled={isSavingOrder}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-2.5 font-medium text-white shadow-sm transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-2.5 font-medium text-white shadow-sm transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50 sm:w-auto"
             >
               <Check className="h-4 w-4" />
               {isSavingOrder ? 'Saving...' : 'Save New Order'}
@@ -687,7 +697,7 @@ export default function CategoriesIndex({
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-w-[calc(100%-1.5rem)] p-4 sm:max-w-md sm:p-6">
           <DialogHeader>
             <div
               className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full ${
@@ -725,10 +735,10 @@ export default function CategoriesIndex({
           </DialogHeader>
 
           {categoryToDelete && (categoryToDelete.products_count || 0) > 0 && (
-            <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+            <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 sm:p-4">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                <div className="text-sm">
+                <div className="min-w-0 text-xs sm:text-sm">
                   <p className="font-semibold text-amber-900">
                     Contains {categoryToDelete.products_count}{' '}
                     {categoryToDelete.products_count === 1
@@ -747,7 +757,7 @@ export default function CategoriesIndex({
                   href={`/admin/products?category=${categoryToDelete.id}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 underline underline-offset-2 hover:text-amber-950"
                 >
-                  <Package className="h-3.5 w-3.5" />
+                  <Package className="h-3.5 w-3.5 shrink-0" />
                   Manage {categoryToDelete.products_count} Related Products →
                 </Link>
               </div>
@@ -759,7 +769,7 @@ export default function CategoriesIndex({
             categoryToDelete.children &&
             categoryToDelete.children.length > 0 && (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3">
-                <p className="text-sm text-red-800">
+                <p className="text-xs text-red-800 sm:text-sm">
                   <strong>Warning:</strong> This category has{' '}
                   {categoryToDelete.children.length} sub-categories that will
                   also be deleted.
@@ -772,7 +782,7 @@ export default function CategoriesIndex({
               <DialogClose asChild>
                 <button
                   type="button"
-                  className="w-full rounded-xl bg-neutral-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-neutral-800 sm:w-auto"
+                  className="w-full cursor-pointer rounded-xl bg-neutral-900 px-4 py-2.5 font-medium text-white transition-colors hover:bg-neutral-800 sm:w-auto"
                 >
                   Understood & Close
                 </button>
@@ -782,7 +792,7 @@ export default function CategoriesIndex({
                 <DialogClose asChild>
                   <button
                     type="button"
-                    className="flex-1 rounded-xl border border-terra-200 px-4 py-2.5 font-medium text-terra-700 transition-colors hover:bg-terra-50 sm:flex-none"
+                    className="w-full cursor-pointer rounded-xl border border-terra-200 px-4 py-2.5 font-medium text-terra-700 transition-colors hover:bg-terra-50 sm:w-auto"
                   >
                     Cancel
                   </button>
@@ -791,7 +801,7 @@ export default function CategoriesIndex({
                   type="button"
                   onClick={handleConfirmDelete}
                   disabled={isDeleting}
-                  className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50 sm:flex-none"
+                  className="w-full cursor-pointer rounded-xl bg-red-600 px-4 py-2.5 font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50 sm:w-auto"
                 >
                   {isDeleting ? 'Deleting...' : 'Yes, Delete'}
                 </button>

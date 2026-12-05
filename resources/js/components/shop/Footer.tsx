@@ -39,7 +39,10 @@ const DEFAULT_COL4_LINKS: LinkItem[] = [
   { label: 'ETHICAL SOURCING', url: '/shop/privacy-policy' },
 ];
 
-const parseLinks = (jsonString?: string, fallback: LinkItem[] = []): LinkItem[] => {
+const parseLinks = (
+  jsonString?: string,
+  fallback: LinkItem[] = [],
+): LinkItem[] => {
   if (!jsonString) return fallback;
   try {
     const parsed = JSON.parse(jsonString);
@@ -123,8 +126,16 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
         const parsed = JSON.parse(siteSettings.social_links);
         if (Array.isArray(parsed)) {
           parsed.forEach((item: any) => {
-            if (item?.url && typeof item.url === 'string' && item.url.trim().length > 0) {
-              const platformName = (item.label || item.platform || 'Social').toUpperCase();
+            if (
+              item?.url &&
+              typeof item.url === 'string' &&
+              item.url.trim().length > 0
+            ) {
+              const platformName = (
+                item.label ||
+                item.platform ||
+                'Social'
+              ).toUpperCase();
               if (!seen.has(platformName)) {
                 seen.add(platformName);
                 list.push({ name: platformName, url: item.url.trim() });
@@ -199,24 +210,24 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
   const showShowroom = siteSettings?.footer_show_showroom ?? false;
 
   return (
-    <footer className="w-full bg-[#111111] text-white border-t border-neutral-800 select-none">
+    <footer className="w-full border-t border-neutral-800 bg-[#111111] text-white select-none">
       {/* 1. TOP NEWSLETTER STRIP (BE THE FIRST TO KNOW) */}
       {isNewsletterVisible && (
-        <div className="border-b border-neutral-800 py-16 md:py-20 px-6 sm:px-12">
-          <div className="max-w-2xl mx-auto text-center space-y-6">
-            <span className="text-[10px] md:text-xs tracking-[0.4em] uppercase text-neutral-400 font-light block">
+        <div className="border-b border-neutral-800 px-5 py-12 sm:px-12 sm:py-16 md:py-20">
+          <div className="mx-auto max-w-2xl space-y-5 text-center sm:space-y-6">
+            <span className="block text-[10px] font-light tracking-[0.35em] text-neutral-400 uppercase sm:tracking-[0.4em] md:text-xs">
               {newsletterBadge}
             </span>
-            <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light tracking-[0.08em] uppercase text-white">
+            <h3 className="font-serif text-2xl font-light tracking-[0.06em] text-white uppercase sm:text-3xl sm:tracking-[0.08em] md:text-4xl">
               {newsletterTitle}
             </h3>
-            <p className="text-xs sm:text-sm text-neutral-400 tracking-[0.06em] font-light max-w-lg mx-auto">
+            <p className="mx-auto max-w-lg text-xs font-light tracking-[0.06em] text-neutral-400 sm:text-sm">
               {newsletterSubtitle}
             </p>
 
             <form
               onSubmit={handleSubscribe}
-              className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto pt-2"
+              className="mx-auto flex max-w-md flex-col items-center justify-center gap-3 pt-2 sm:flex-row"
             >
               <div className="relative w-full">
                 <input
@@ -225,20 +236,20 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
                   value={data.email}
                   onChange={(e) => setData('email', e.target.value)}
                   placeholder="ENTER YOUR EMAIL ADDRESS"
-                  className="w-full bg-neutral-900 border border-neutral-700 px-4 py-3 text-xs tracking-[0.15em] uppercase text-white placeholder:text-neutral-500 focus:outline-none focus:border-white transition-colors"
+                  className="w-full border border-neutral-700 bg-neutral-900 px-4 py-3 text-base tracking-[0.12em] text-white uppercase transition-colors placeholder:text-xs placeholder:text-neutral-500 focus:border-white focus:outline-none sm:text-xs sm:tracking-[0.15em]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={processing}
-                className="w-full sm:w-auto px-8 py-3 border border-white bg-white text-black text-xs tracking-[0.25em] uppercase font-medium hover:bg-neutral-200 transition-colors shrink-0 disabled:opacity-50 cursor-pointer"
+                className="w-full shrink-0 cursor-pointer border border-white bg-white px-8 py-3 text-xs font-medium tracking-[0.25em] text-black uppercase transition-colors hover:bg-neutral-200 disabled:opacity-50 sm:w-auto"
               >
                 {subscribed ? 'JOINED' : 'JOIN'}
               </button>
             </form>
 
             {subscribed && (
-              <p className="text-[11px] tracking-widest text-emerald-400 uppercase pt-2">
+              <p className="pt-2 text-[11px] tracking-widest text-emerald-400 uppercase">
                 Thank you for subscribing to the World of Hasibuan.
               </p>
             )}
@@ -247,17 +258,20 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
       )}
 
       {/* 2. FOUR ARCHITECTURAL LINK COLUMNS */}
-      <div className="max-w-[1720px] mx-auto py-16 md:py-24 px-6 sm:px-12 lg:px-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 lg:gap-16">
+      <div className="mx-auto max-w-[1720px] px-5 py-12 sm:px-12 sm:py-16 md:py-24 lg:px-16">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:gap-10 md:grid-cols-4 lg:gap-16">
           {/* Col 1 */}
-          <div className="space-y-4">
-            <h4 className="text-[11px] tracking-[0.3em] uppercase text-white font-medium border-b border-neutral-800 pb-2">
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="border-b border-neutral-800 pb-2 text-[10px] font-medium tracking-[0.18em] text-white uppercase sm:text-[11px] sm:tracking-[0.3em]">
               {col1Title}
             </h4>
-            <ul className="space-y-2.5 text-[11px] tracking-[0.16em] uppercase font-light text-neutral-400">
+            <ul className="space-y-2.5 text-[10px] font-light tracking-[0.1em] text-neutral-400 uppercase sm:text-[11px] sm:tracking-[0.16em]">
               {col1Links.map((link, idx) => (
                 <li key={idx}>
-                  <Link href={link.url} className="hover:text-white transition-colors">
+                  <Link
+                    href={link.url}
+                    className="transition-colors hover:text-white"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -266,14 +280,17 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
           </div>
 
           {/* Col 2 */}
-          <div className="space-y-4">
-            <h4 className="text-[11px] tracking-[0.3em] uppercase text-white font-medium border-b border-neutral-800 pb-2">
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="border-b border-neutral-800 pb-2 text-[10px] font-medium tracking-[0.18em] text-white uppercase sm:text-[11px] sm:tracking-[0.3em]">
               {col2Title}
             </h4>
-            <ul className="space-y-2.5 text-[11px] tracking-[0.16em] uppercase font-light text-neutral-400">
+            <ul className="space-y-2.5 text-[10px] font-light tracking-[0.1em] text-neutral-400 uppercase sm:text-[11px] sm:tracking-[0.16em]">
               {col2Links.map((link, idx) => (
                 <li key={idx}>
-                  <Link href={link.url} className="hover:text-white transition-colors">
+                  <Link
+                    href={link.url}
+                    className="transition-colors hover:text-white"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -282,14 +299,17 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
           </div>
 
           {/* Col 3: Client Services & Concierge */}
-          <div className="space-y-4">
-            <h4 className="text-[11px] tracking-[0.3em] uppercase text-white font-medium border-b border-neutral-800 pb-2">
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="border-b border-neutral-800 pb-2 text-[10px] font-medium tracking-[0.18em] text-white uppercase sm:text-[11px] sm:tracking-[0.3em]">
               {col3Title}
             </h4>
-            <ul className="space-y-2.5 text-[11px] tracking-[0.16em] uppercase font-light text-neutral-400">
+            <ul className="space-y-2.5 text-[10px] font-light tracking-[0.1em] text-neutral-400 uppercase sm:text-[11px] sm:tracking-[0.16em]">
               {col3Links.map((link, idx) => (
                 <li key={idx}>
-                  <Link href={link.url} className="hover:text-white transition-colors">
+                  <Link
+                    href={link.url}
+                    className="transition-colors hover:text-white"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -299,7 +319,7 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
                 <li>
                   <a
                     href={`tel:${siteSettings.contact_phone}`}
-                    className="hover:text-white transition-colors text-neutral-300"
+                    className="text-neutral-300 transition-colors hover:text-white"
                   >
                     TEL: {siteSettings.contact_phone}
                   </a>
@@ -311,7 +331,7 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
                     href={`https://wa.me/${siteSettings.contact_whatsapp.replace(/\D/g, '')}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-white transition-colors text-neutral-300"
+                    className="text-neutral-300 transition-colors hover:text-white"
                   >
                     WHATSAPP: {siteSettings.contact_whatsapp}
                   </a>
@@ -321,7 +341,7 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
                 <li>
                   <a
                     href={`mailto:${siteSettings.contact_email}`}
-                    className="hover:text-white transition-colors text-neutral-300"
+                    className="text-neutral-300 transition-colors hover:text-white"
                   >
                     EMAIL: {siteSettings.contact_email.toUpperCase()}
                   </a>
@@ -329,13 +349,17 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
               )}
               {showFactory && siteSettings?.factory_address && (
                 <li className="pt-1 text-[10px] tracking-wider text-neutral-500 normal-case">
-                  <span className="uppercase text-neutral-400 block font-medium">Factory Atelier:</span>
+                  <span className="block font-medium text-neutral-400 uppercase">
+                    Factory Atelier:
+                  </span>
                   {siteSettings.factory_address}
                 </li>
               )}
               {showShowroom && siteSettings?.showroom_address && (
                 <li className="pt-1 text-[10px] tracking-wider text-neutral-500 normal-case">
-                  <span className="uppercase text-neutral-400 block font-medium">Design Suite:</span>
+                  <span className="block font-medium text-neutral-400 uppercase">
+                    Design Suite:
+                  </span>
                   {siteSettings.showroom_address}
                 </li>
               )}
@@ -343,14 +367,17 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
           </div>
 
           {/* Col 4 */}
-          <div className="space-y-4">
-            <h4 className="text-[11px] tracking-[0.3em] uppercase text-white font-medium border-b border-neutral-800 pb-2">
+          <div className="space-y-3 sm:space-y-4">
+            <h4 className="border-b border-neutral-800 pb-2 text-[10px] font-medium tracking-[0.18em] text-white uppercase sm:text-[11px] sm:tracking-[0.3em]">
               {col4Title}
             </h4>
-            <ul className="space-y-2.5 text-[11px] tracking-[0.16em] uppercase font-light text-neutral-400">
+            <ul className="space-y-2.5 text-[10px] font-light tracking-[0.1em] text-neutral-400 uppercase sm:text-[11px] sm:tracking-[0.16em]">
               {col4Links.map((link, idx) => (
                 <li key={idx}>
-                  <Link href={link.url} className="hover:text-white transition-colors">
+                  <Link
+                    href={link.url}
+                    className="transition-colors hover:text-white"
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -361,28 +388,28 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
       </div>
 
       {/* 3. BRAND MONOGRAM & LEGAL FOOTER */}
-      <div className="border-t border-neutral-800/80 py-12 px-6 sm:px-12 text-center space-y-6">
+      <div className="space-y-6 border-t border-neutral-800/80 px-5 pt-10 pb-24 text-center sm:px-12 sm:py-12 sm:pb-24 lg:pb-12">
         <div className="flex flex-col items-center">
           <img
             src="/images/hasibuan-footer-logo.png"
             alt={siteName}
-            className="h-8 sm:h-10 w-auto object-contain brightness-0 invert opacity-90 mb-3"
+            className="mb-3 h-8 w-auto object-contain opacity-90 brightness-0 invert sm:h-10"
           />
-          <span className="text-[9px] tracking-[0.45em] uppercase text-neutral-400 font-light block">
+          <span className="block text-[9px] leading-relaxed font-light tracking-[0.2em] text-neutral-400 uppercase sm:tracking-[0.45em]">
             {tagline}
           </span>
         </div>
 
         {/* Social Links from Admin Settings */}
         {socialLinks.length > 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-6 text-[11px] tracking-[0.25em] uppercase font-light text-neutral-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[10px] font-light tracking-[0.2em] text-neutral-400 uppercase sm:gap-6 sm:text-[11px] sm:tracking-[0.25em]">
             {socialLinks.map((soc, idx) => (
               <a
                 key={idx}
                 href={soc.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors"
+                className="transition-colors hover:text-white"
               >
                 {soc.name}
               </a>
@@ -391,21 +418,34 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
         )}
 
         {/* Legal Links */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-[10px] tracking-[0.2em] uppercase font-light text-neutral-500">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-light tracking-[0.16em] text-neutral-500 uppercase sm:gap-6 sm:tracking-[0.2em]">
           {showPrivacy && (
-            <Link href={privacyUrl} className="hover:text-neutral-300 transition-colors">
+            <Link
+              href={privacyUrl}
+              className="transition-colors hover:text-neutral-300"
+            >
               PRIVACY POLICY
             </Link>
           )}
-          {showPrivacy && showTerms && <span className="text-neutral-700">·</span>}
+          {showPrivacy && showTerms && (
+            <span className="text-neutral-700">·</span>
+          )}
           {showTerms && (
-            <Link href={termsUrl} className="hover:text-neutral-300 transition-colors">
+            <Link
+              href={termsUrl}
+              className="transition-colors hover:text-neutral-300"
+            >
               TERMS OF USE
             </Link>
           )}
-          {(showTerms || showPrivacy) && showSitemap && <span className="text-neutral-700">·</span>}
+          {(showTerms || showPrivacy) && showSitemap && (
+            <span className="text-neutral-700">·</span>
+          )}
           {showSitemap && (
-            <Link href={sitemapUrl} className="hover:text-neutral-300 transition-colors">
+            <Link
+              href={sitemapUrl}
+              className="transition-colors hover:text-neutral-300"
+            >
               SITE MAP
             </Link>
           )}
@@ -415,7 +455,7 @@ export const Footer: React.FC<FooterProps> = ({ showNewsletter = true }) => {
           {showAccessibility && <span>{accessibilityText}</span>}
         </div>
 
-        <p className="text-[9px] tracking-[0.18em] uppercase text-neutral-600 font-light">
+        <p className="text-[9px] font-light tracking-[0.18em] text-neutral-600 uppercase">
           {copyrightText}
         </p>
       </div>

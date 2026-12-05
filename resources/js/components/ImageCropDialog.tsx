@@ -167,8 +167,8 @@ export default function ImageCropDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-3xl">
-        <DialogHeader>
+      <DialogContent className="max-h-[92vh] max-w-[calc(100%-1.5rem)] overflow-y-auto p-4 sm:max-w-3xl sm:p-6">
+        <DialogHeader className="pr-8 text-left">
           <DialogTitle>Edit Image</DialogTitle>
         </DialogHeader>
 
@@ -181,20 +181,20 @@ export default function ImageCropDialog({
                 key={opt.label}
                 type="button"
                 onClick={() => applyAspect(opt.value)}
-                className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-colors ${
+                className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition-colors sm:px-3 sm:text-sm ${
                   active
                     ? 'border-wood bg-wood text-white'
                     : 'border-terra-200 bg-white text-terra-700 hover:border-terra-300'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {opt.label}
               </button>
             );
           })}
         </div>
 
-        <div className="flex max-h-[60vh] items-center justify-center overflow-auto rounded-xl bg-terra-50 p-2">
+        <div className="flex max-h-[55vh] items-center justify-center overflow-auto rounded-xl bg-terra-50 p-2 sm:max-h-[60vh]">
           {imageSrc && (
             <ReactCrop
               crop={crop}
@@ -208,17 +208,17 @@ export default function ImageCropDialog({
                 src={imageSrc}
                 alt="Crop preview"
                 onLoad={onImageLoad}
-                style={{ maxHeight: '55vh' }}
+                style={{ maxHeight: '50vh' }}
               />
             </ReactCrop>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
             onClick={() => handleOpenChange(false)}
-            className="rounded-xl border border-terra-200 px-5 py-2.5 text-sm font-medium text-terra-700 transition-colors hover:bg-terra-50"
+            className="w-full cursor-pointer rounded-xl border border-terra-200 px-5 py-2.5 text-sm font-medium text-terra-700 transition-colors hover:bg-terra-50 sm:w-auto"
           >
             Cancel
           </button>
@@ -226,7 +226,7 @@ export default function ImageCropDialog({
             type="button"
             onClick={handleSave}
             disabled={saving || !completedCrop}
-            className="flex items-center gap-2 rounded-xl bg-terra-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-wood-dark disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-terra-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-wood-dark disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {saving ? (
               <>

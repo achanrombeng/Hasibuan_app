@@ -2,7 +2,11 @@ import { cn } from '@/lib/utils';
 import { HomeTestimonial, SectionBgConfig } from '@/types/shop';
 import { motion } from 'framer-motion';
 import React from 'react';
-import { getSectionBgStyles, isDarkTheme, SectionBgOverlay } from './sectionBgHelper';
+import {
+  getSectionBgStyles,
+  isDarkTheme,
+  SectionBgOverlay,
+} from './sectionBgHelper';
 
 interface RHPressSectionProps {
   testimonials?: HomeTestimonial[];
@@ -43,26 +47,26 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
   return (
     <section
       className={cn(
-        'w-full py-20 md:py-32 px-6 sm:px-12 border-b transition-colors relative overflow-hidden',
-        !isCustom && 'bg-white border-neutral-200/60',
-        isCustom && isDark && 'text-white border-white/10',
-        isCustom && !isDark && 'text-neutral-900 border-neutral-200/60',
+        'relative w-full overflow-hidden border-b px-4 py-14 transition-colors sm:px-6 sm:py-20 md:px-12 md:py-32',
+        !isCustom && 'border-neutral-200/60 bg-white',
+        isCustom && isDark && 'border-white/10 text-white',
+        isCustom && !isDark && 'border-neutral-200/60 text-neutral-900',
       )}
       style={getSectionBgStyles(bgConfig)}
     >
       <SectionBgOverlay config={bgConfig} />
-      <div className="relative z-10 max-w-[1400px] mx-auto space-y-16">
+      <div className="relative z-10 mx-auto max-w-[1400px] space-y-10 sm:space-y-16">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-3xl mx-auto space-y-3"
+          className="mx-auto max-w-3xl space-y-3 text-center"
         >
           <span
             className={cn(
-              'text-[10px] md:text-xs tracking-[0.35em] uppercase font-light',
+              'text-[10px] font-light tracking-[0.35em] uppercase md:text-xs',
               isDark ? 'text-neutral-300' : 'text-neutral-500',
             )}
           >
@@ -70,7 +74,7 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
           </span>
           <h2
             className={cn(
-              'font-serif text-2xl sm:text-4xl font-light tracking-[0.06em] uppercase',
+              'font-serif text-2xl font-light tracking-[0.06em] uppercase sm:text-4xl',
               isDark ? 'text-white' : 'text-neutral-900',
             )}
           >
@@ -78,7 +82,7 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
           </h2>
           <div
             className={cn(
-              'w-12 h-[1px] mx-auto mt-4',
+              'mx-auto mt-4 h-[1px] w-12',
               isDark ? 'bg-neutral-500' : 'bg-neutral-400',
             )}
           />
@@ -98,7 +102,7 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
               },
             },
           }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12"
+          className="grid grid-cols-1 gap-5 sm:gap-8 md:grid-cols-3 lg:gap-12"
         >
           {quotes.slice(0, 3).map((item) => (
             <motion.div
@@ -112,15 +116,15 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
                 },
               }}
               className={cn(
-                'text-center p-6 sm:p-8 border flex flex-col justify-between transition-colors',
+                'flex flex-col justify-between border p-6 text-center transition-colors sm:p-8',
                 isDark
-                  ? 'bg-neutral-900/85 border-neutral-700/80 text-white backdrop-blur-sm'
-                  : 'bg-[#fafaf9] border-neutral-200/70 text-neutral-900',
+                  ? 'border-neutral-700/80 bg-neutral-900/85 text-white backdrop-blur-sm'
+                  : 'border-neutral-200/70 bg-[#fafaf9] text-neutral-900',
               )}
             >
               <div
                 className={cn(
-                  'font-serif text-3xl font-light mb-4',
+                  'mb-4 font-serif text-3xl font-light',
                   isDark ? 'text-neutral-500' : 'text-neutral-300',
                 )}
               >
@@ -128,7 +132,7 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
               </div>
               <p
                 className={cn(
-                  'font-serif italic text-base sm:text-lg font-light leading-relaxed mb-6',
+                  'mb-6 font-serif text-base leading-relaxed font-light italic sm:text-lg',
                   isDark ? 'text-neutral-200' : 'text-neutral-800',
                 )}
               >
@@ -136,13 +140,13 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
               </p>
               <div
                 className={cn(
-                  'border-t pt-4 space-y-1',
+                  'space-y-1 border-t pt-4',
                   isDark ? 'border-neutral-800' : 'border-neutral-200/80',
                 )}
               >
                 <span
                   className={cn(
-                    'block text-[11px] tracking-[0.2em] uppercase font-medium',
+                    'block text-[11px] font-medium tracking-[0.2em] uppercase',
                     isDark ? 'text-white' : 'text-neutral-900',
                   )}
                 >
@@ -150,7 +154,7 @@ export const RHPressSection: React.FC<RHPressSectionProps> = ({
                 </span>
                 <span
                   className={cn(
-                    'block text-[10px] tracking-[0.15em] uppercase font-light',
+                    'block text-[10px] font-light tracking-[0.15em] uppercase',
                     isDark ? 'text-neutral-400' : 'text-neutral-500',
                   )}
                 >

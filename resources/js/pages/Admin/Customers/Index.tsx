@@ -1,3 +1,4 @@
+import ComingSoonSection from '@/components/admin/ComingSoonSection';
 import Pagination from '@/components/pagination';
 import AdminLayout from '@/layouts/admin/admin-layout';
 import { Head, Link, router } from '@inertiajs/react';
@@ -107,15 +108,14 @@ export default function CustomersIndex({
     >
       <Head title="Manage Customers - Coming Soon" />
 
-      <div className="relative min-h-[600px]">
-        {/* 1. Full Original Design (Behind Blur Overlay) */}
-        <div className="pointer-events-none space-y-6 opacity-60 blur-md filter select-none">
+      <ComingSoonSection>
+        <div className="space-y-4 sm:space-y-6">
           {/* Header */}
           <div>
-            <h1 className="text-2xl font-bold text-terra-900">
+            <h1 className="text-xl font-bold text-terra-900 sm:text-2xl">
               Manage Customers
             </h1>
-            <p className="mt-1 text-terra-500">
+            <p className="mt-0.5 text-xs text-terra-500 sm:mt-1 sm:text-sm">
               View and manage registered customer profiles
             </p>
           </div>
@@ -123,42 +123,79 @@ export default function CustomersIndex({
           {/* Search */}
           <form
             onSubmit={handleSearch}
-            className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm"
+            className="rounded-2xl border border-terra-100 bg-white p-3.5 shadow-sm sm:p-4"
           >
-            <div className="relative max-w-md">
-              <Search className="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-terra-400" />
+            <div className="relative w-full sm:max-w-md">
+              <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-terra-400 sm:h-5 sm:w-5" />
               <input
                 type="text"
                 placeholder="Search name or email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-terra-200 bg-sand-50 py-2.5 pr-4 pl-10 text-terra-900 transition-all placeholder:text-terra-400 focus:border-wood focus:ring-2 focus:ring-wood/50 focus:outline-none"
+                className="w-full rounded-xl border border-terra-200 bg-sand-50 py-2.5 pr-4 pl-9 text-base text-terra-900 transition-all placeholder:text-sm placeholder:text-terra-400 focus:border-wood focus:ring-2 focus:ring-wood/50 focus:outline-none sm:pl-10 sm:text-sm"
               />
             </div>
           </form>
 
-          {/* Customers Table */}
+          {/* Customers Card List & Table */}
           <div className="overflow-hidden rounded-2xl border border-terra-100 bg-white shadow-sm">
-            <div className="overflow-x-auto">
+            {/* Mobile Card List */}
+            <div className="divide-y divide-terra-100 md:hidden">
+              {displayCustomers.map((customer) => (
+                <div key={customer.id} className="space-y-2.5 p-4">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wood/10">
+                        <User className="h-4 w-4 text-wood" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-terra-900">
+                          {customer.name}
+                        </p>
+                        <p className="text-xs text-terra-500">
+                          Joined {customer.created_at}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-terra-900">
+                      {customer.total_spent}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-terra-600">
+                    <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                      <Mail className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{customer.email}</span>
+                    </span>
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <ShoppingBag className="h-3.5 w-3.5 text-terra-400" />
+                      {customer.orders_count} orders
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop / Tablet Table */}
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full">
                 <thead className="border-b border-terra-100 bg-sand-50">
                   <tr>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-terra-600">
+                    <th className="px-4 py-3.5 text-left text-sm font-medium text-terra-600 lg:px-6 lg:py-4">
                       Customer
                     </th>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-terra-600">
+                    <th className="px-4 py-3.5 text-left text-sm font-medium text-terra-600 lg:px-6 lg:py-4">
                       Contact
                     </th>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-terra-600">
+                    <th className="px-4 py-3.5 text-left text-sm font-medium text-terra-600 lg:px-6 lg:py-4">
                       Orders
                     </th>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-terra-600">
+                    <th className="px-4 py-3.5 text-left text-sm font-medium text-terra-600 lg:px-6 lg:py-4">
                       Total Spent
                     </th>
-                    <th className="px-6 py-4 text-left text-sm font-medium text-terra-600">
+                    <th className="px-4 py-3.5 text-left text-sm font-medium text-terra-600 lg:px-6 lg:py-4">
                       Last Order
                     </th>
-                    <th className="px-6 py-4 text-right text-sm font-medium text-terra-600">
+                    <th className="px-4 py-3.5 text-right text-sm font-medium text-terra-600 lg:px-6 lg:py-4">
                       Actions
                     </th>
                   </tr>
@@ -169,9 +206,9 @@ export default function CustomersIndex({
                       key={customer.id}
                       className="transition-colors hover:bg-sand-50/50"
                     >
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5 lg:px-6 lg:py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-wood/10">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-wood/10">
                             <User className="h-5 w-5 text-wood" />
                           </div>
                           <div>
@@ -184,21 +221,23 @@ export default function CustomersIndex({
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5 lg:px-6 lg:py-4">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 text-sm text-terra-600">
-                            <Mail className="h-4 w-4" />
-                            {customer.email}
+                            <Mail className="h-4 w-4 shrink-0" />
+                            <span className="max-w-[200px] truncate">
+                              {customer.email}
+                            </span>
                           </div>
                           {customer.phone && (
                             <div className="flex items-center gap-2 text-sm text-terra-600">
-                              <Phone className="h-4 w-4" />
-                              {customer.phone}
+                              <Phone className="h-4 w-4 shrink-0" />
+                              <span>{customer.phone}</span>
                             </div>
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-4 py-3.5 whitespace-nowrap lg:px-6 lg:py-4">
                         <div className="flex items-center gap-2">
                           <ShoppingBag className="h-4 w-4 text-terra-400" />
                           <span className="font-medium text-terra-900">
@@ -206,13 +245,13 @@ export default function CustomersIndex({
                           </span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-medium text-terra-900">
+                      <td className="px-4 py-3.5 font-medium whitespace-nowrap text-terra-900 lg:px-6 lg:py-4">
                         {customer.total_spent}
                       </td>
-                      <td className="px-6 py-4 text-sm text-terra-600">
+                      <td className="px-4 py-3.5 text-sm whitespace-nowrap text-terra-600 lg:px-6 lg:py-4">
                         {customer.last_order || '-'}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap lg:px-6 lg:py-4">
                         <Link
                           href={`/admin/customers/${customer.id}`}
                           className="inline-flex rounded-lg p-2 text-terra-500 transition-colors hover:bg-terra-100"
@@ -228,29 +267,11 @@ export default function CustomersIndex({
             </div>
             <Pagination
               paginator={customers}
-              className="border-t border-terra-100 px-6 py-4"
+              className="border-t border-terra-100 px-4 py-4 sm:px-6"
             />
           </div>
         </div>
-
-        {/* 2. Glassmorphism Coming Soon Overlay (Centered On Top) */}
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center p-6 text-center">
-          <div className="mx-auto max-w-md rounded-3xl border border-white/80 bg-white/90 p-8 shadow-2xl backdrop-blur-xl transition-all md:p-10">
-            <h2 className="mb-6 font-serif text-4xl font-extrabold text-terra-900 md:text-5xl">
-              Coming Soon
-            </h2>
-
-            <div className="flex justify-center">
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-2 rounded-xl bg-terra-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-wood hover:shadow-md"
-              >
-                Back to Dashboard
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      </ComingSoonSection>
     </AdminLayout>
   );
 }

@@ -147,7 +147,9 @@ export default function ProductImportModal({
         router.reload({ only: ['products'] });
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Network connection error while uploading file.');
+      setErrorMessage(
+        err.message || 'Network connection error while uploading file.',
+      );
     } finally {
       setIsUploading(false);
     }
@@ -155,27 +157,28 @@ export default function ProductImportModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="max-w-2xl overflow-hidden rounded-2xl border border-terra-200/80 bg-white p-0 shadow-2xl">
+      <DialogContent className="max-h-[92vh] max-w-[calc(100%-1.5rem)] overflow-hidden rounded-2xl border border-terra-200/80 bg-white p-0 shadow-2xl sm:max-w-2xl">
         {/* Header */}
-        <DialogHeader className="border-b border-terra-100 bg-gradient-to-r from-terra-50 to-sand-50/50 p-6">
+        <DialogHeader className="border-b border-terra-100 bg-gradient-to-r from-terra-50 to-sand-50/50 p-4 pr-11 text-left sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-terra-900 text-white shadow-sm">
-              <FileSpreadsheet className="h-6 w-6" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-terra-900 text-white shadow-sm sm:h-11 sm:w-11">
+              <FileSpreadsheet className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
-            <div>
-              <DialogTitle className="text-xl font-bold text-terra-900">
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-bold text-terra-900 sm:text-xl">
                 Bulk Product Import
               </DialogTitle>
-              <DialogDescription className="text-sm text-terra-600">
-                Upload an Excel (.xlsx) or CSV spreadsheet to add or update multiple products at once
+              <DialogDescription className="text-xs text-terra-600 sm:text-sm">
+                Upload an Excel (.xlsx) or CSV spreadsheet to add or update
+                multiple products at once
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-6">
+        <div className="max-h-[75vh] space-y-5 overflow-y-auto p-4 sm:p-6">
           {/* Step 1: Download Template */}
-          <div className="rounded-xl border border-sand-200/80 bg-sand-50/60 p-4">
+          <div className="rounded-xl border border-sand-200/80 bg-sand-50/60 p-3.5 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-terra-700" />
@@ -184,11 +187,12 @@ export default function ProductImportModal({
                     Need the spreadsheet template?
                   </p>
                   <p className="mt-0.5 text-terra-600">
-                    Download our template with pre-configured headers, sample furniture records, and guidelines.
+                    Download our template with pre-configured headers, sample
+                    furniture records, and guidelines.
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                 <a
                   href="/admin/products/import/template?format=xlsx"
                   download="ronica_template_products.xlsx"
@@ -243,7 +247,8 @@ export default function ProductImportModal({
                         {file.name}
                       </p>
                       <p className="text-xs text-neutral-500">
-                        {(file.size / 1024).toFixed(1)} KB • Click to replace file
+                        {(file.size / 1024).toFixed(1)} KB • Click to replace
+                        file
                       </p>
                     </div>
                   </div>
@@ -257,7 +262,8 @@ export default function ProductImportModal({
                         Drag & drop your Excel or CSV file here
                       </p>
                       <p className="mt-0.5 text-xs text-neutral-500">
-                        or click to browse from your computer (.xlsx, .xls, .csv)
+                        or click to browse from your computer (.xlsx, .xls,
+                        .csv)
                       </p>
                     </div>
                   </div>
@@ -277,7 +283,9 @@ export default function ProductImportModal({
                     Update existing products if SKU already exists
                   </span>
                   <p className="mt-0.5 text-neutral-500">
-                    If checked, existing products with matching SKUs will be updated with data from the spreadsheet. Otherwise, they will be skipped.
+                    If checked, existing products with matching SKUs will be
+                    updated with data from the spreadsheet. Otherwise, they will
+                    be skipped.
                   </p>
                 </div>
               </label>
@@ -327,7 +335,9 @@ export default function ProductImportModal({
               <div className="flex items-center gap-3 rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-teal-900">
                 <CheckCircle2 className="h-6 w-6 shrink-0 text-teal-600" />
                 <div>
-                  <h4 className="font-semibold">Import Completed Successfully!</h4>
+                  <h4 className="font-semibold">
+                    Import Completed Successfully!
+                  </h4>
                   <p className="text-xs text-teal-700">
                     Product data has been processed and saved to your catalog.
                   </p>

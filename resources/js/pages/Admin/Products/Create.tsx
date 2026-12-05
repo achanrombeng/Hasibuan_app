@@ -58,14 +58,10 @@ export default function CreateProduct({
   const [selectedLinkedProductIds, setSelectedLinkedProductIds] = useState<
     number[]
   >([]);
-  const [isExtracting, setIsExtracting] = useState(false);
-  const [extractError, setExtractError] = useState<string | null>(null);
-  const [extractSuccess, setExtractSuccess] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const autoExtractAfterUploadRef = useRef(false);
 
   const returnUrl =
     typeof window !== 'undefined'
@@ -100,170 +96,6 @@ export default function CreateProduct({
     meta_keywords: '',
   });
 
-  const triggerAiExtract = async (
-    imagesToAnalyze: { file: File; preview: string }[],
-    targetPrimaryIndex = 0,
-  ) => {
-    if (imagesToAnalyze.length === 0 || isExtracting) return;
-
-    // Send up to 5 images with primary first; gives AI multi-angle context.
-    const MAX_AI_IMAGES = 5;
-    const orderedImages = [
-      imagesToAnalyze[targetPrimaryIndex] ?? imagesToAnalyze[0],
-      ...imagesToAnalyze.filter((_, i) => i !== targetPrimaryIndex),
-    ].slice(0, MAX_AI_IMAGES);
-
-    const csrfMeta =
-      document
-        .querySelector('meta[name="csrf-token"]')
-        ?.getAttribute('content') ?? '';
-
-    const formData = new FormData();
-    formData.append('_token', csrfMeta);
-    orderedImages.forEach((img) => {
-      formData.append('images[]', img.file);
-    });
-
-    // Send already-filled fields as context so AI uses them as reference.
-    const contextFields: Array<keyof typeof data> = [
-      'name',
-      'category_id',
-      'description',
-      'short_description',
-      'weight',
-      'length',
-      'width',
-      'height',
-      'shipping_class',
-      'material',
-      'color',
-      'meta_title',
-      'meta_description',
-      'meta_keywords',
-    ];
-    contextFields.forEach((key) => {
-      const value = String(data[key] ?? '').trim();
-      if (value !== '') {
-        formData.append(`context[${key}]`, value);
-      }
-    });
-
-    // Send existing specifications so AI preserves them & adds new ones.
-    specifications.forEach((spec, idx) => {
-      const k = spec.key.trim();
-      const v = spec.value.trim();
-      if (k !== '' && v !== '') {
-        formData.append(`context[specifications][${idx}][key]`, k);
-        formData.append(`context[specifications][${idx}][value]`, v);
-      }
-    });
-
-    setIsExtracting(true);
-    setExtractError(null);
-    setExtractSuccess(false);
-
-    try {
-      const response = await fetch('/admin/products/ai-extract', {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Accept: 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-          'X-CSRF-TOKEN': csrfMeta,
-        },
-        credentials: 'same-origin',
-      });
-
-      const payload = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        // Prefer specific validation error over the generic "data invalid" message.
-        const firstValidationError =
-          payload?.errors && typeof payload.errors === 'object'
-            ? (Object.values(payload.errors).flat()[0] as string | undefined)
-            : undefined;
-
-        throw new Error(
-          firstValidationError ??
-            payload?.message ??
-            'Failed to analyze image. Please try again.',
-        );
-      }
-
-      const extracted = payload?.data ?? {};
-
-      // Only fill fields that are currently empty — never overwrite user input.
-      const preferExisting = (current: string, incoming: string | undefined) =>
-        current.trim() !== '' ? current : incoming || current;
-
-      setData((prev) => ({
-        ...prev,
-        name: preferExisting(prev.name, extracted.name),
-        sku: preferExisting(prev.sku, extracted.sku),
-        category_id: preferExisting(prev.category_id, extracted.category_id),
-        description: preferExisting(prev.description, extracted.description),
-        short_description: preferExisting(
-          prev.short_description,
-          extracted.short_description,
-        ),
-        weight: preferExisting(prev.weight, extracted.weight),
-        length: preferExisting(prev.length, extracted.length),
-        width: preferExisting(prev.width, extracted.width),
-        height: preferExisting(prev.height, extracted.height),
-        shipping_class: preferExisting(
-          prev.shipping_class,
-          extracted.shipping_class,
-        ),
-        material: preferExisting(prev.material, extracted.material),
-        color: preferExisting(prev.color, extracted.color),
-        meta_title: preferExisting(prev.meta_title, extracted.meta_title),
-        meta_description: preferExisting(
-          prev.meta_description,
-          extracted.meta_description,
-        ),
-        meta_keywords: preferExisting(
-          prev.meta_keywords,
-          extracted.meta_keywords,
-        ),
-      }));
-
-      if (
-        Array.isArray(extracted.specifications) &&
-        extracted.specifications.length > 0
-      ) {
-        setSpecifications((prev) => {
-          const existingKeys = new Set(
-            prev.map((s) => s.key.toLowerCase().trim()),
-          );
-          const newSpecs = extracted.specifications.filter(
-            (s: { key: string; value: string }) =>
-              !existingKeys.has(s.key.toLowerCase().trim()),
-          );
-          return [...prev, ...newSpecs];
-        });
-      }
-
-      setExtractSuccess(true);
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Failed to analyze image. Please try again.';
-      setExtractError(msg);
-    } finally {
-      setIsExtracting(false);
-    }
-  };
-
-  const handleAiExtract = () => {
-    if (previewImages.length === 0) {
-      autoExtractAfterUploadRef.current = true;
-      fileInputRef.current?.click();
-      return;
-    }
-    triggerAiExtract(previewImages, primaryIndex);
-  };
-
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
@@ -283,18 +115,7 @@ export default function CreateProduct({
         }),
       );
 
-      const shouldAutoExtract = autoExtractAfterUploadRef.current;
-      autoExtractAfterUploadRef.current = false;
-
-      setPreviewImages((prev) => {
-        const updated = [...prev, ...compressedImages];
-        if (shouldAutoExtract && updated.length > 0) {
-          setTimeout(() => {
-            triggerAiExtract(updated, primaryIndex);
-          }, 100);
-        }
-        return updated;
-      });
+      setPreviewImages((prev) => [...prev, ...compressedImages]);
     } catch (error) {
       console.error('Error compressing images:', error);
     } finally {
@@ -425,8 +246,9 @@ export default function CreateProduct({
   };
 
   const inputClass =
-    'w-full rounded-xl border border-terra-200 bg-sand-50 px-4 py-3 text-terra-900 transition-all placeholder:text-terra-400 focus:border-wood focus:ring-2 focus:ring-wood/50 focus:outline-none';
-  const labelClass = 'mb-2 block text-sm font-medium text-terra-700';
+    'w-full rounded-xl border border-terra-200 bg-sand-50 px-3.5 py-2.5 text-base text-terra-900 transition-all placeholder:text-sm placeholder:text-terra-400 focus:border-wood focus:ring-2 focus:ring-wood/50 focus:outline-none sm:px-4 sm:py-3 sm:text-sm';
+  const labelClass =
+    'mb-1.5 block text-xs font-medium text-terra-700 sm:mb-2 sm:text-sm';
 
   return (
     <AdminLayout
@@ -437,38 +259,41 @@ export default function CreateProduct({
     >
       <Head title="Add Product" />
 
-      <div className="mx-auto space-y-6">
+      <div className="mx-auto space-y-5 sm:space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-start gap-3 sm:items-center sm:gap-4">
           <Link
             href={returnUrl}
-            className="rounded-lg p-2 text-terra-600 transition-colors hover:bg-terra-100"
+            aria-label="Back to products"
+            className="shrink-0 rounded-lg p-2 text-terra-600 transition-colors hover:bg-terra-100"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-terra-900">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold text-terra-900 sm:text-2xl">
               Add New Product
             </h1>
-            <p className="mt-1 text-terra-500">
+            <p className="mt-0.5 text-xs text-terra-500 sm:mt-1 sm:text-sm">
               Fill in the product details below
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
           {/* 1. Media */}
-          <div className="rounded-2xl border border-terra-100 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-semibold text-terra-900">Media</h2>
-              <span className="text-xs text-terra-500">
+              <h2 className="text-base font-semibold text-terra-900 sm:text-lg">
+                Media
+              </h2>
+              <span className="text-[11px] text-terra-500 sm:text-xs">
                 PNG, JPG, WEBP (auto-compressed to 2MB)
               </span>
             </div>
 
             <div className="space-y-4">
               <div
-                className={`cursor-pointer rounded-xl border-2 border-dashed border-terra-200 p-8 text-center transition-colors hover:border-wood ${isCompressing ? 'pointer-events-none opacity-50' : ''}`}
+                className={`cursor-pointer rounded-xl border-2 border-dashed border-terra-200 p-5 text-center transition-colors hover:border-wood sm:p-8 ${isCompressing ? 'pointer-events-none opacity-50' : ''}`}
                 onClick={() => fileInputRef.current?.click()}
               >
                 <input
@@ -482,34 +307,34 @@ export default function CreateProduct({
                 />
                 {isCompressing ? (
                   <>
-                    <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-terra-400" />
-                    <p className="font-medium text-terra-700">
+                    <Loader2 className="mx-auto mb-3 h-9 w-9 animate-spin text-terra-400 sm:mb-4 sm:h-12 sm:w-12" />
+                    <p className="text-sm font-medium text-terra-700 sm:text-base">
                       Compressing image...
                     </p>
-                    <p className="mt-1 text-sm text-terra-400">
+                    <p className="mt-1 text-xs text-terra-400 sm:text-sm">
                       Please wait a moment
                     </p>
                   </>
                 ) : (
                   <>
-                    <Upload className="mx-auto mb-4 h-12 w-12 text-terra-400" />
-                    <p className="font-medium text-terra-700">
+                    <Upload className="mx-auto mb-3 h-9 w-9 text-terra-400 sm:mb-4 sm:h-12 sm:w-12" />
+                    <p className="text-sm font-medium text-terra-700 sm:text-base">
                       Click to upload image
                     </p>
-                    <p className="mt-1 text-sm text-terra-400">
-                      PNG, JPG, WEBP (auto-compressed to 2MB). Click image to
-                      set as primary, hover to crop or delete.
+                    <p className="mt-1 text-xs text-terra-400 sm:text-sm">
+                      PNG, JPG, WEBP (auto-compressed to 2MB). Tap image to set
+                      as primary, or crop / delete.
                     </p>
-                    <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-wood/20 bg-wood/5 px-3 py-1 text-xs text-wood">
-                      <span className="font-semibold">Recommended size:</span>{' '}
-                      1000 × 1000 px (1:1 ratio) or 1000 × 1250 px (4:5 ratio)
+                    <div className="mt-2.5 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl border border-wood/20 bg-wood/5 px-3 py-1.5 text-[11px] text-wood sm:rounded-full sm:py-1 sm:text-xs">
+                      <span className="font-semibold">Recommended size:</span>
+                      <span>1000 × 1000 px (1:1) or 1000 × 1250 px (4:5)</span>
                     </div>
                   </>
                 )}
               </div>
 
               {previewImages.length > 0 && (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                   {previewImages.map((img, index) => (
                     <div
                       key={index}
@@ -526,32 +351,34 @@ export default function CreateProduct({
                         className="aspect-square w-full rounded-xl object-cover"
                       />
                       {index === primaryIndex && (
-                        <span className="absolute top-2 left-2 flex items-center gap-1 rounded-lg bg-wood px-2 py-1 text-xs text-white">
+                        <span className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-lg bg-wood px-1.5 py-0.5 text-[10px] text-white sm:top-2 sm:left-2 sm:px-2 sm:py-1 sm:text-xs">
                           <Star className="h-3 w-3" /> Primary
                         </span>
                       )}
-                      <div className="absolute top-2 right-2 flex gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="absolute top-1.5 right-1.5 flex gap-1 opacity-100 transition-opacity sm:top-2 sm:right-2 sm:gap-1.5 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
                         <button
                           type="button"
                           title="Edit / Crop"
+                          aria-label={`Crop preview ${index + 1}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             setCropTargetIndex(index);
                           }}
-                          className="rounded-lg bg-white/90 p-1.5 text-terra-700 shadow-sm transition-colors hover:bg-white"
+                          className="cursor-pointer rounded-lg bg-white/95 p-1.5 text-terra-700 shadow-sm transition-colors hover:bg-white"
                         >
-                          <Crop className="h-4 w-4" />
+                          <Crop className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </button>
                         <button
                           type="button"
                           title="Delete"
+                          aria-label={`Delete preview ${index + 1}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             removeImage(index);
                           }}
-                          className="rounded-lg bg-red-500 p-1.5 text-white shadow-sm transition-colors hover:bg-red-600"
+                          className="cursor-pointer rounded-lg bg-red-500 p-1.5 text-white shadow-sm transition-colors hover:bg-red-600"
                         >
-                          <X className="h-4 w-4" />
+                          <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </button>
                       </div>
                     </div>
@@ -562,11 +389,11 @@ export default function CreateProduct({
           </div>
 
           {/* 2. General Information */}
-          <div className="rounded-2xl border border-terra-100 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-terra-900">
+          <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="mb-4 text-base font-semibold text-terra-900 sm:text-lg">
               General Information
             </h2>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label className={labelClass}>Product Name *</label>
                 <input
@@ -612,9 +439,12 @@ export default function CreateProduct({
                   </p>
                 )}
               </div>
-              <div className="md:col-span-2">
+              <div className="min-w-0 md:col-span-2">
                 <label className={labelClass}>Short Description</label>
-                <div data-color-mode="light">
+                <div
+                  className="max-w-full overflow-x-auto"
+                  data-color-mode="light"
+                >
                   <MDEditor
                     value={data.short_description}
                     onChange={(val) =>
@@ -633,13 +463,16 @@ export default function CreateProduct({
                   </p>
                 )}
               </div>
-              <div className="md:col-span-2">
+              <div className="min-w-0 md:col-span-2">
                 <label className={labelClass}>Full Description</label>
-                <div data-color-mode="light">
+                <div
+                  className="max-w-full overflow-x-auto"
+                  data-color-mode="light"
+                >
                   <MDEditor
                     value={data.description}
                     onChange={(val) => setData('description', val || '')}
-                    height={350}
+                    height={320}
                     preview="edit"
                   />
                 </div>
@@ -648,11 +481,11 @@ export default function CreateProduct({
           </div>
 
           {/* 4. Product Specifications */}
-          <div className="rounded-2xl border border-terra-100 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-terra-900">
+          <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="mb-4 text-base font-semibold text-terra-900 sm:text-lg">
               Product Specifications
             </h2>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2">
               <div>
                 <label className={labelClass}>Material</label>
                 <input
@@ -692,7 +525,7 @@ export default function CreateProduct({
                     step="0.01"
                     value={data.length}
                     onChange={(e) => setData('length', e.target.value)}
-                    className={inputClass}
+                    className={`${inputClass} px-2.5 sm:px-4`}
                     placeholder="Length"
                   />
                   <input
@@ -700,7 +533,7 @@ export default function CreateProduct({
                     step="0.01"
                     value={data.width}
                     onChange={(e) => setData('width', e.target.value)}
-                    className={inputClass}
+                    className={`${inputClass} px-2.5 sm:px-4`}
                     placeholder="Width"
                   />
                   <input
@@ -708,7 +541,7 @@ export default function CreateProduct({
                     step="0.01"
                     value={data.height}
                     onChange={(e) => setData('height', e.target.value)}
-                    className={inputClass}
+                    className={`${inputClass} px-2.5 sm:px-4`}
                     placeholder="Height"
                   />
                 </div>
@@ -716,15 +549,15 @@ export default function CreateProduct({
             </div>
 
             {/* Additional Specification Details */}
-            <div className="mt-6 border-t border-terra-100 pt-6">
-              <div className="mb-3 flex items-center justify-between">
-                <label className={labelClass + ' mb-0'}>
+            <div className="mt-5 border-t border-terra-100 pt-5 sm:mt-6 sm:pt-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-xs font-medium text-terra-700 sm:text-sm">
                   Additional Specifications
                 </label>
                 <button
                   type="button"
                   onClick={addSpecification}
-                  className="flex items-center gap-1 rounded-lg bg-terra-100 px-3 py-1.5 text-sm text-terra-700 transition-colors hover:bg-terra-200"
+                  className="flex cursor-pointer items-center gap-1 rounded-lg bg-terra-100 px-3 py-1.5 text-xs font-medium text-terra-700 transition-colors hover:bg-terra-200 sm:text-sm"
                 >
                   <Plus className="h-4 w-4" /> Add Spec
                 </button>
@@ -732,7 +565,10 @@ export default function CreateProduct({
               {specifications.length > 0 && (
                 <div className="space-y-3">
                   {specifications.map((spec, index) => (
-                    <div key={index} className="flex items-center gap-3">
+                    <div
+                      key={index}
+                      className="flex flex-col gap-2 rounded-xl border border-terra-100 bg-terra-50/30 p-2.5 sm:flex-row sm:items-center sm:gap-3 sm:border-0 sm:bg-transparent sm:p-0"
+                    >
                       <input
                         type="text"
                         value={spec.key}
@@ -742,29 +578,33 @@ export default function CreateProduct({
                         className={inputClass}
                         placeholder="Key (e.g. Finishing)"
                       />
-                      <input
-                        type="text"
-                        value={spec.value}
-                        onChange={(e) =>
-                          updateSpecification(index, 'value', e.target.value)
-                        }
-                        className={inputClass}
-                        placeholder="Value (e.g. Melamine Coated)"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeSpecification(index)}
-                        className="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <div className="flex flex-1 items-center gap-2">
+                        <input
+                          type="text"
+                          value={spec.value}
+                          onChange={(e) =>
+                            updateSpecification(index, 'value', e.target.value)
+                          }
+                          className={inputClass}
+                          placeholder="Value (e.g. Melamine Coated)"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeSpecification(index)}
+                          aria-label="Remove specification"
+                          className="shrink-0 cursor-pointer rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
               {specifications.length === 0 && (
-                <p className="text-sm text-terra-400">
-                  No additional specifications yet. Click "Add Spec" to add one.
+                <p className="text-xs text-terra-400 sm:text-sm">
+                  No additional specifications yet. Click &quot;Add Spec&quot;
+                  to add one.
                 </p>
               )}
             </div>
@@ -778,8 +618,8 @@ export default function CreateProduct({
           />
 
           {/* 6. Product Status */}
-          <div className="rounded-2xl border border-terra-100 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold text-terra-900">
+          <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm sm:p-6">
+            <h2 className="mb-4 text-base font-semibold text-terra-900 sm:text-lg">
               Publishing Status
             </h2>
             <div className="space-y-4">
@@ -799,8 +639,8 @@ export default function CreateProduct({
                   emptyText="No status found."
                 />
                 {previewImages.length === 0 && (
-                  <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">
-                    <Info className="h-4 w-4 shrink-0 text-amber-500" />
+                  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 sm:items-center">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 sm:mt-0" />
                     <span>
                       Products without photos will automatically be saved as{' '}
                       <strong>Draft</strong>.
@@ -809,17 +649,22 @@ export default function CreateProduct({
                 )}
               </div>
 
-              <div className="border-t border-terra-100 pt-4 space-y-3">
-                <label className="flex items-start gap-3 cursor-pointer">
+              <div className="space-y-3 border-t border-terra-100 pt-4">
+                <label className="flex cursor-pointer items-start gap-3">
                   <input
                     type="checkbox"
                     checked={data.is_featured}
                     onChange={(e) => setData('is_featured', e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-terra-300 text-wood focus:ring-wood"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-terra-300 text-wood focus:ring-wood"
                   />
                   <div>
-                    <span className="text-sm font-medium text-terra-900">Featured Product</span>
-                    <p className="text-xs text-terra-500">Display prominent FEATURED badge and priority placement in catalogs.</p>
+                    <span className="text-sm font-medium text-terra-900">
+                      Featured Product
+                    </span>
+                    <p className="text-xs text-terra-500">
+                      Display prominent FEATURED badge and priority placement in
+                      catalogs.
+                    </p>
                   </div>
                 </label>
               </div>
@@ -827,12 +672,14 @@ export default function CreateProduct({
           </div>
 
           {/* 8. SEO */}
-          <div className="rounded-2xl border border-terra-100 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-terra-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center gap-2">
               <Globe className="h-5 w-5 text-terra-500" />
-              <h2 className="text-lg font-semibold text-terra-900">SEO</h2>
+              <h2 className="text-base font-semibold text-terra-900 sm:text-lg">
+                SEO
+              </h2>
             </div>
-            <div className="grid grid-cols-1 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6">
               <div>
                 <label className={labelClass}>Meta Title</label>
                 <input
@@ -877,20 +724,20 @@ export default function CreateProduct({
 
               {/* SERP Preview */}
               {(data.meta_title || data.name) && (
-                <div className="rounded-xl bg-sand-50 p-4">
+                <div className="overflow-hidden rounded-xl bg-sand-50 p-3.5 sm:p-4">
                   <p className="mb-2 text-xs font-medium text-terra-500">
                     Google Search Preview
                   </p>
                   <div className="space-y-1">
-                    <p className="truncate text-lg text-blue-700">
+                    <p className="truncate text-base text-blue-700 sm:text-lg">
                       {data.meta_title || data.name}
                     </p>
-                    <p className="text-sm text-green-700">
+                    <p className="truncate text-xs text-green-700 sm:text-sm">
                       ronica.com/shop/products/
                       {data.name.toLowerCase().replace(/\s+/g, '-') ||
                         'new-product'}
                     </p>
-                    <p className="line-clamp-2 text-sm text-terra-600">
+                    <p className="line-clamp-2 text-xs text-terra-600 sm:text-sm">
                       {data.meta_description ||
                         data.short_description ||
                         'Product description will appear here...'}
@@ -902,25 +749,25 @@ export default function CreateProduct({
           </div>
 
           {/* Sticky Submit Bar */}
-          <div className="sticky bottom-6 z-30 flex items-center justify-between rounded-2xl border border-neutral-200/80 bg-white/90 px-6 py-4 shadow-xl backdrop-blur-md">
-            <span className="hidden text-xs font-medium text-neutral-500 sm:inline">
+          <div className="sticky bottom-3 z-30 flex flex-col gap-3 rounded-2xl border border-neutral-200/80 bg-white/95 p-3.5 shadow-xl backdrop-blur-md sm:bottom-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+            <span className="hidden text-xs font-medium text-neutral-500 md:inline">
               Please ensure product details and specifications are accurate
               before saving
             </span>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="flex w-full items-center gap-2.5 sm:ml-auto sm:w-auto sm:gap-3">
               <Link
                 href={returnUrl}
-                className="rounded-xl border border-neutral-200 bg-white px-6 py-3 font-medium text-neutral-700 transition-all hover:bg-neutral-50 active:scale-[0.98]"
+                className="flex-1 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-neutral-700 transition-all hover:bg-neutral-50 active:scale-[0.98] sm:flex-none sm:px-6 sm:py-3"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
                 disabled={processing}
-                className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 font-medium text-white shadow-md transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50"
+                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-md transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50 sm:flex-none sm:px-6 sm:py-3"
               >
-                <Save className="h-5 w-5" />
-                {processing ? 'Saving...' : 'Save Product'}
+                <Save className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
+                <span>{processing ? 'Saving...' : 'Save Product'}</span>
               </button>
             </div>
           </div>

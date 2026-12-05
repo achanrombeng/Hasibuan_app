@@ -71,7 +71,7 @@ export function ShopLayout({
 
       {/* Top Architectural Scroll Progress Bar */}
       <motion.div
-        className="fixed top-0 left-0 right-0 h-[2.5px] bg-neutral-900 dark:bg-white z-[100] origin-left pointer-events-none"
+        className="pointer-events-none fixed top-0 right-0 left-0 z-[100] h-[2.5px] origin-left bg-neutral-900 dark:bg-white"
         style={{ scaleX }}
       />
 
@@ -88,7 +88,11 @@ export function ShopLayout({
 
       {children}
 
-      {showFooter && <Footer showNewsletter={showNewsletter} />}
+      {showFooter ? (
+        <Footer showNewsletter={showNewsletter} />
+      ) : (
+        <div className="h-16 lg:hidden" aria-hidden="true" />
+      )}
 
       {showWhatsApp && (
         <WhatsAppButton phoneNumber={whatsAppPhone} message={whatsAppMessage} />

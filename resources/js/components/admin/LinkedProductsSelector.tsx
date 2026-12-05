@@ -90,14 +90,14 @@ export const LinkedProductsSelector: React.FC<LinkedProductsSelectorProps> = ({
   };
 
   return (
-    <div className="space-y-5 rounded-2xl border border-terra-100 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-terra-100 pb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-wood/10 text-wood">
+    <div className="space-y-4 rounded-2xl border border-terra-100 bg-white p-4 shadow-sm sm:space-y-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-terra-100 pb-3.5 sm:pb-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-wood/10 text-wood">
             <Layers size={20} />
           </div>
-          <div>
-            <h2 className="text-lg font-semibold text-terra-900">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold text-terra-900 sm:text-lg">
               Linked / Collection Products
             </h2>
             <p className="text-xs text-terra-500">
@@ -107,14 +107,14 @@ export const LinkedProductsSelector: React.FC<LinkedProductsSelectorProps> = ({
           </div>
         </div>
 
-        <span className="inline-flex items-center rounded-full bg-terra-50 px-3 py-1 text-xs font-semibold text-terra-700">
+        <span className="inline-flex shrink-0 items-center rounded-full bg-terra-50 px-3 py-1 text-xs font-semibold text-terra-700">
           {selectedIds.length} Products Linked
         </span>
       </div>
 
       {/* Product Selector Dropdown / Search */}
-      <div className="space-y-3">
-        <label className="block text-sm font-medium text-terra-700">
+      <div className="space-y-2.5 sm:space-y-3">
+        <label className="block text-xs font-medium text-terra-700 sm:text-sm">
           Add Products to This Collection
         </label>
         <div className="relative">
@@ -133,13 +133,14 @@ export const LinkedProductsSelector: React.FC<LinkedProductsSelectorProps> = ({
                   setIsDropdownOpen(true);
                 }}
                 onFocus={() => setIsDropdownOpen(true)}
-                className="w-full rounded-xl border border-terra-200 bg-sand-50 py-2.5 pr-4 pl-10 text-sm text-terra-900 transition-all placeholder:text-terra-400 focus:border-wood focus:ring-2 focus:ring-wood/30 focus:outline-none"
+                className="w-full rounded-xl border border-terra-200 bg-sand-50 py-2.5 pr-9 pl-10 text-base text-terra-900 transition-all placeholder:text-sm placeholder:text-terra-400 focus:border-wood focus:ring-2 focus:ring-wood/30 focus:outline-none sm:text-sm"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-terra-400 hover:text-terra-600"
+                  aria-label="Clear product search"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded-full p-1 text-terra-400 hover:text-terra-600"
                 >
                   <X size={14} />
                 </button>
@@ -160,13 +161,13 @@ export const LinkedProductsSelector: React.FC<LinkedProductsSelectorProps> = ({
                         handleAdd(prod.id);
                         setIsDropdownOpen(false);
                       }}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-terra-50 hover:text-wood"
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-terra-50 hover:text-wood sm:px-3"
                     >
-                      <div className="min-w-0 pr-3">
+                      <div className="min-w-0 pr-2">
                         <p className="truncate font-medium text-terra-900">
                           {prod.name}
                         </p>
-                        <p className="text-xs text-terra-500">
+                        <p className="truncate text-xs text-terra-500">
                           SKU: {prod.sku}
                         </p>
                       </div>
@@ -199,17 +200,19 @@ export const LinkedProductsSelector: React.FC<LinkedProductsSelectorProps> = ({
             {selectedProducts.map((prod, index) => (
               <div
                 key={prod.id}
-                className="flex items-center justify-between rounded-xl border border-terra-100 bg-sand-50/70 p-3 transition-all hover:border-terra-200"
+                className="flex items-center justify-between gap-2 rounded-xl border border-terra-100 bg-sand-50/70 p-2.5 transition-all hover:border-terra-200 sm:p-3"
               >
-                <div className="flex min-w-0 items-center gap-3">
+                <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-terra-200/60 text-xs font-bold text-terra-700">
                     {index + 1}
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-terra-900">
                       {prod.name}
                     </p>
-                    <p className="text-xs text-terra-500">SKU: {prod.sku}</p>
+                    <p className="truncate text-xs text-terra-500">
+                      SKU: {prod.sku}
+                    </p>
                   </div>
                 </div>
 

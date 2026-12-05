@@ -2,7 +2,11 @@ import { cn } from '@/lib/utils';
 import { CraftsmanshipSettings, SectionBgConfig } from '@/types/shop';
 import { motion } from 'framer-motion';
 import React from 'react';
-import { getSectionBgStyles, isDarkTheme, SectionBgOverlay } from './sectionBgHelper';
+import {
+  getSectionBgStyles,
+  isDarkTheme,
+  SectionBgOverlay,
+} from './sectionBgHelper';
 
 interface RHCraftsmanshipSectionProps {
   settings?: CraftsmanshipSettings;
@@ -46,26 +50,26 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
   return (
     <section
       className={cn(
-        'w-full py-20 md:py-32 px-6 sm:px-12 lg:px-20 border-b transition-colors relative overflow-hidden',
-        !isCustom && 'bg-[#fcfcfb] border-neutral-200/60',
-        isCustom && isDark && 'text-white border-white/10',
-        isCustom && !isDark && 'text-neutral-900 border-neutral-200/60',
+        'relative w-full overflow-hidden border-b px-4 py-14 transition-colors sm:px-6 sm:py-20 md:py-32 lg:px-20',
+        !isCustom && 'border-neutral-200/60 bg-[#fcfcfb]',
+        isCustom && isDark && 'border-white/10 text-white',
+        isCustom && !isDark && 'border-neutral-200/60 text-neutral-900',
       )}
       style={getSectionBgStyles(bgConfig)}
     >
       <SectionBgOverlay config={bgConfig} />
-      <div className="relative z-10 max-w-[1720px] mx-auto space-y-20 md:space-y-32">
+      <div className="relative z-10 mx-auto max-w-[1720px] space-y-12 sm:space-y-20 md:space-y-32">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center max-w-3xl mx-auto space-y-3"
+          className="mx-auto max-w-3xl space-y-3 text-center"
         >
           <span
             className={cn(
-              'text-[10px] md:text-xs tracking-[0.35em] uppercase font-light',
+              'text-[10px] font-light tracking-[0.35em] uppercase md:text-xs',
               isDark ? 'text-neutral-300' : 'text-neutral-500',
             )}
           >
@@ -73,7 +77,7 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
           </span>
           <h2
             className={cn(
-              'font-serif text-2xl sm:text-4xl md:text-5xl font-light tracking-[0.06em] uppercase',
+              'font-serif text-2xl font-light tracking-[0.06em] uppercase sm:text-4xl md:text-5xl',
               isDark ? 'text-white' : 'text-neutral-900',
             )}
           >
@@ -81,7 +85,7 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
           </h2>
           <div
             className={cn(
-              'w-12 h-[1px] mx-auto mt-4',
+              'mx-auto mt-4 h-[1px] w-12',
               isDark ? 'bg-neutral-500' : 'bg-neutral-400',
             )}
           />
@@ -89,19 +93,19 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
 
         {/* Feature 1: Teak Wood (Row 2 in Admin Settings) */}
         {row2Visible && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-16">
             <motion.div
               initial={{ opacity: 0, x: -35 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7 overflow-hidden bg-neutral-100"
+              className="overflow-hidden bg-neutral-100 lg:col-span-7"
             >
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
                   src={woodImage}
                   alt="Teak Hardwoods"
-                  className="w-full h-full object-cover object-center rh-image-zoom"
+                  className="rh-image-zoom h-full w-full object-cover object-center"
                 />
               </div>
             </motion.div>
@@ -110,11 +114,11 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 space-y-6 text-center lg:text-left"
+              className="space-y-4 text-center sm:space-y-6 lg:col-span-5 lg:text-left"
             >
               <span
                 className={cn(
-                  'text-[10px] tracking-[0.3em] uppercase font-light block',
+                  'block text-[10px] font-light tracking-[0.3em] uppercase',
                   isDark ? 'text-neutral-400' : 'text-neutral-500',
                 )}
               >
@@ -122,7 +126,7 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
               </span>
               <h3
                 className={cn(
-                  'font-serif text-2xl sm:text-3xl md:text-4xl font-light tracking-[0.06em] uppercase',
+                  'font-serif text-2xl font-light tracking-[0.06em] uppercase sm:text-3xl md:text-4xl',
                   isDark ? 'text-white' : 'text-neutral-900',
                 )}
               >
@@ -130,13 +134,13 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
               </h3>
               <div
                 className={cn(
-                  'w-10 h-[1px] mx-auto lg:mx-0',
+                  'mx-auto h-[1px] w-10 lg:mx-0',
                   isDark ? 'bg-neutral-500' : 'bg-neutral-400',
                 )}
               />
               <p
                 className={cn(
-                  'text-xs sm:text-sm font-light leading-relaxed tracking-wide',
+                  'text-xs leading-relaxed font-light tracking-wide sm:text-sm',
                   isDark ? 'text-neutral-200' : 'text-neutral-600',
                 )}
               >
@@ -148,17 +152,17 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
 
         {/* Feature 2: Hand Weaving (Row 1 in Admin Settings) */}
         {row1Visible && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-16">
             <motion.div
               initial={{ opacity: 0, x: -35 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-5 order-2 lg:order-1 space-y-6 text-center lg:text-left"
+              className="order-2 space-y-4 text-center sm:space-y-6 lg:order-1 lg:col-span-5 lg:text-left"
             >
               <span
                 className={cn(
-                  'text-[10px] tracking-[0.3em] uppercase font-light block',
+                  'block text-[10px] font-light tracking-[0.3em] uppercase',
                   isDark ? 'text-neutral-400' : 'text-neutral-500',
                 )}
               >
@@ -166,7 +170,7 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
               </span>
               <h3
                 className={cn(
-                  'font-serif text-2xl sm:text-3xl md:text-4xl font-light tracking-[0.06em] uppercase',
+                  'font-serif text-2xl font-light tracking-[0.06em] uppercase sm:text-3xl md:text-4xl',
                   isDark ? 'text-white' : 'text-neutral-900',
                 )}
               >
@@ -174,13 +178,13 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
               </h3>
               <div
                 className={cn(
-                  'w-10 h-[1px] mx-auto lg:mx-0',
+                  'mx-auto h-[1px] w-10 lg:mx-0',
                   isDark ? 'bg-neutral-500' : 'bg-neutral-400',
                 )}
               />
               <p
                 className={cn(
-                  'text-xs sm:text-sm font-light leading-relaxed tracking-wide',
+                  'text-xs leading-relaxed font-light tracking-wide sm:text-sm',
                   isDark ? 'text-neutral-200' : 'text-neutral-600',
                 )}
               >
@@ -192,13 +196,13 @@ export const RHCraftsmanshipSection: React.FC<RHCraftsmanshipSectionProps> = ({
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: '-50px' }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:col-span-7 order-1 lg:order-2 overflow-hidden bg-neutral-100"
+              className="order-1 overflow-hidden bg-neutral-100 lg:order-2 lg:col-span-7"
             >
               <div className="aspect-[16/10] w-full overflow-hidden">
                 <img
                   src={craftImage}
                   alt="Handcrafted Weaving"
-                  className="w-full h-full object-cover object-center rh-image-zoom"
+                  className="rh-image-zoom h-full w-full object-cover object-center"
                 />
               </div>
             </motion.div>
