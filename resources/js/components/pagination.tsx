@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
 import {
   ChevronLeft,
@@ -15,8 +16,8 @@ interface PaginationLink {
 interface PaginationMeta {
   current_page: number;
   last_page: number;
-  from: number;
-  to: number;
+  from: number | null;
+  to: number | null;
   total: number;
   per_page?: number;
   links?: PaginationLink[];
@@ -92,9 +93,15 @@ export default function Pagination({
     pagination?.meta?.links ||
     [];
 
-  // If no links or only 1 page, hide
-  if (currentLinks.length === 0 || !currentMeta || currentMeta.last_page <= 1)
+  // If no data or no links, hide
+  if (!currentMeta || currentMeta.total === 0 || currentLinks.length === 0) {
     return null;
+  }
+
+  // Hide single-page pagination only when per-page selector is disabled (e.g. storefront)
+  if (!showPerPage && currentMeta.last_page <= 1) {
+    return null;
+  }
 
   const handlePerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const url = new URL(window.location.href);
@@ -137,7 +144,10 @@ export default function Pagination({
 
   return (
     <div
-      className={`flex flex-col items-center justify-between gap-4 border-t border-neutral-100 px-4 py-4 sm:flex-row sm:px-6 ${className}`}
+      className={cn(
+        'flex flex-col items-center justify-between gap-4 border-t border-neutral-100 px-4 py-4 sm:flex-row sm:px-6',
+        className,
+      )}
     >
       {/* Left side - Info and Per Page (hidden on mobile to save space) */}
       <div className="hidden items-center gap-4 sm:flex">
@@ -168,6 +178,12 @@ export default function Pagination({
               onChange={handlePerPageChange}
               className="rounded-lg border-neutral-200 bg-neutral-50 py-1 pr-8 pl-2 text-sm focus:border-teal-600 focus:ring-teal-600"
             >
+              {currentMeta?.per_page &&
+                ![10, 20, 50, 100].includes(currentMeta.per_page) && (
+                  <option value={currentMeta.per_page}>
+                    {currentMeta.per_page}
+                  </option>
+                )}
               <option value="10">10</option>
               <option value="20">20</option>
               <option value="50">50</option>
@@ -235,17 +251,25 @@ export default function Pagination({
             const pageNum = page as number;
             const isActive = pageNum === currentMeta.current_page;
 
+            if (isActive) {
+              return (
+                <span
+                  key={pageNum}
+                  aria-current="page"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600 text-sm font-medium text-white"
+                >
+                  {pageNum}
+                </span>
+              );
+            }
+
             return (
               <Link
                 key={pageNum}
                 href={getPageUrl(pageNum)}
                 preserveScroll
                 preserveState
-                className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-teal-600 text-white'
-                    : 'text-neutral-600 hover:bg-neutral-100'
-                }`}
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100"
               >
                 {pageNum}
               </Link>

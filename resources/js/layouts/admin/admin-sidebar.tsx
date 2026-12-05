@@ -99,12 +99,6 @@ const settingsNavItems: NavItem[] = [
     permission: 'manage settings',
   },
   {
-    titleKey: 'admin.sidebar.page_blog',
-    href: '/admin/articles',
-    icon: FileText,
-    permission: 'view articles',
-  },
-  {
     titleKey: 'admin.sidebar.page_contacts',
     href: '/admin/settings',
     icon: Phone,

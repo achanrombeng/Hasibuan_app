@@ -44,9 +44,11 @@ class ProductController extends Controller implements HasMiddleware
 
     public function index(Request $request): Response
     {
+        $perPage = max(1, min($request->integer('per_page', 20), 100));
+
         $products = ProductQuery::admin($request)
             ->latest()
-            ->paginate($request->input('per_page', 20))
+            ->paginate($perPage)
             ->onEachSide(1)
             ->withQueryString();
 

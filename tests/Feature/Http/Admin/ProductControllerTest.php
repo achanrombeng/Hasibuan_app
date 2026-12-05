@@ -236,6 +236,49 @@ describe('Admin ProductController', function () {
             ->assertInertia(fn ($page) => $page->has('products.data', 1));
     });
 
+    it('paginates products with default and custom per_page', function () {
+        $admin = createAdmin();
+        $admin->givePermissionTo('view products');
+        Product::factory()->count(25)->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Products/Index')
+                ->has('products.data', 20)
+                ->where('products.meta.total', 25)
+                ->where('products.meta.per_page', 20)
+                ->where('products.meta.last_page', 2)
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['per_page' => 10, 'page' => 3]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Products/Index')
+                ->has('products.data', 5)
+                ->where('products.meta.current_page', 3)
+                ->where('products.meta.per_page', 10)
+                ->where('products.meta.last_page', 3)
+            );
+    });
+
+    it('clamps invalid per_page values on products index', function () {
+        $admin = createAdmin();
+        $admin->givePermissionTo('view products');
+        Product::factory()->count(3)->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.products.index', ['per_page' => 0]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('products.data', 1)
+                ->where('products.meta.per_page', 1)
+                ->where('products.meta.total', 3)
+            );
+    });
+
     it('sets product to draft when its last image is deleted via model', function () {
         $product = Product::factory()->create(['status' => ProductStatus::ACTIVE]);
         $image = ProductImage::create([

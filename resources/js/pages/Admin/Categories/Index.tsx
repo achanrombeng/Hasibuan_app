@@ -1,3 +1,4 @@
+import Pagination from '@/components/pagination';
 import {
   Dialog,
   DialogClose,
@@ -26,7 +27,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Category {
   id: number;
@@ -44,16 +45,33 @@ interface Category {
   created_at: string;
 }
 
+interface ReorderCategory {
+  id: number;
+  name: string;
+  sort_order: number;
+  products_count: number;
+  children_count?: number;
+}
+
 interface CategoriesIndexProps {
   categories: {
     data: Category[];
     links: Array<{ url: string | null; label: string; active: boolean }>;
-    meta?: {
-      current_page: number;
-      last_page: number;
-      per_page: number;
-      total: number;
-    };
+    current_page: number;
+    last_page: number;
+    from: number | null;
+    to: number | null;
+    per_page: number;
+    total: number;
+  };
+  stats?: {
+    total_categories: number;
+    total_products: number;
+  };
+  reorderCategories?: ReorderCategory[];
+  filters?: {
+    search?: string;
+    sort?: 'custom' | 'name_asc' | 'name_desc' | 'newest' | 'oldest';
   };
 }
 
@@ -187,11 +205,22 @@ function CategoryTreeItem({
   );
 }
 
-export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
-  const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState<
-    'custom' | 'name_asc' | 'name_desc' | 'newest' | 'oldest'
-  >('custom');
+export default function CategoriesIndex({
+  categories,
+  stats,
+  reorderCategories,
+  filters,
+}: CategoriesIndexProps) {
+  const serverSearch = filters?.search ?? '';
+  const sortBy = filters?.sort ?? 'custom';
+
+  const [search, setSearch] = useState(serverSearch);
+  const [prevServerSearch, setPrevServerSearch] = useState(serverSearch);
+  if (serverSearch !== prevServerSearch) {
+    setPrevServerSearch(serverSearch);
+    setSearch(serverSearch);
+  }
+
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(
@@ -201,8 +230,10 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
 
   // Reorder Modal State
   const [reorderDialogOpen, setReorderDialogOpen] = useState(false);
-  const [reorderList, setReorderList] = useState<Category[]>([]);
+  const [reorderList, setReorderList] = useState<ReorderCategory[]>([]);
   const [isSavingOrder, setIsSavingOrder] = useState(false);
+
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const categoryData = categories.data;
 
@@ -210,9 +241,70 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
     return categoryData || [];
   }, [categoryData]);
 
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
+      }
+    };
+  }, []);
+
+  const buildQueryParams = (nextSearch: string, nextSort: string) => {
+    const params: Record<string, string> = {};
+    if (nextSearch.trim()) params.search = nextSearch.trim();
+    if (nextSort && nextSort !== 'custom') params.sort = nextSort;
+
+    const currentParams =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const perPage = currentParams?.get('per_page');
+    if (perPage) params.per_page = perPage;
+
+    return params;
+  };
+
+  const handleSearchChange = (nextSearch: string) => {
+    setSearch(nextSearch);
+
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+
+    searchTimerRef.current = setTimeout(() => {
+      router.get('/admin/categories', buildQueryParams(nextSearch, sortBy), {
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+      });
+    }, 350);
+  };
+
+  const handleSortChange = (
+    nextSort: 'custom' | 'name_asc' | 'name_desc' | 'newest' | 'oldest',
+  ) => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    router.get('/admin/categories', buildQueryParams(search, nextSort), {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+    });
+  };
+
   // Initialize reorder list when modal opens
   const openReorderModal = () => {
-    const sorted = [...rootCategories].sort(
+    const sourceList: ReorderCategory[] =
+      reorderCategories ??
+      rootCategories.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        sort_order: cat.sort_order,
+        products_count: cat.products_count,
+        children_count: cat.children?.length ?? 0,
+      }));
+    const sorted = [...sourceList].sort(
       (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
     );
     setReorderList(sorted);
@@ -257,6 +349,7 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
 
     if (search) {
       const searchLower = search.toLowerCase();
+      const serverFiltered = serverSearch === search;
 
       const filterCategory = (cat: Category): Category | null => {
         const matchesSelf = cat.name.toLowerCase().includes(searchLower);
@@ -264,10 +357,13 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
           .map(filterCategory)
           .filter((c): c is Category => c !== null);
 
-        if (matchesSelf || filteredChildren.length > 0) {
+        if (matchesSelf || filteredChildren.length > 0 || serverFiltered) {
           return {
             ...cat,
-            children: matchesSelf ? cat.children : filteredChildren,
+            children:
+              matchesSelf || (serverFiltered && filteredChildren.length === 0)
+                ? cat.children
+                : filteredChildren,
           };
         }
         return null;
@@ -305,8 +401,11 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
       });
     };
 
-    return sortTree(result);
-  }, [rootCategories, search, sortBy]);
+    return result.map((cat) => ({
+      ...cat,
+      children: cat.children ? sortTree(cat.children) : [],
+    }));
+  }, [rootCategories, search, serverSearch, sortBy]);
 
   const handleDeleteClick = (category: Category) => {
     setCategoryToDelete(category);
@@ -341,11 +440,10 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
     });
   };
 
-  const totalCategories = categoryData.length;
-  const totalProductsCount = categoryData.reduce(
-    (acc, cat) => acc + (cat.products_count || 0),
-    0,
-  );
+  const totalCategories = stats?.total_categories ?? categoryData.length;
+  const totalProductsCount =
+    stats?.total_products ??
+    categoryData.reduce((acc, cat) => acc + (cat.products_count || 0), 0);
 
   return (
     <AdminLayout
@@ -433,7 +531,7 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
                   type="text"
                   placeholder="Search categories..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 py-2.5 pr-4 pl-10 text-sm text-neutral-900 transition-all placeholder:text-neutral-400 focus:border-wood focus:bg-white focus:ring-2 focus:ring-wood/20 focus:outline-none"
                 />
               </div>
@@ -444,7 +542,7 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
                     aria-label="Sort by"
                     value={sortBy}
                     onChange={(e) =>
-                      setSortBy(
+                      handleSortChange(
                         e.target.value as
                           | 'custom'
                           | 'name_asc'
@@ -494,6 +592,12 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
             </div>
           )}
         </div>
+
+        {/* Pagination */}
+        <Pagination
+          paginator={categories}
+          className="shrink-0 rounded-2xl border border-terra-100 bg-white px-6 py-3.5 shadow-sm"
+        />
       </div>
 
       {/* Reorder Categories Modal */}
@@ -528,8 +632,8 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
                     <p className="text-xs text-neutral-500">
                       {cat.products_count}{' '}
                       {cat.products_count === 1 ? 'product' : 'products'}
-                      {cat.children && cat.children.length > 0
-                        ? ` • ${cat.children.length} subcategories`
+                      {cat.children_count && cat.children_count > 0
+                        ? ` • ${cat.children_count} subcategories`
                         : ''}
                     </p>
                   </div>
@@ -632,9 +736,9 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
                       : 'Products'}
                   </p>
                   <p className="mt-1 leading-relaxed text-amber-800">
-                    To maintain catalog integrity, categories with linked products
-                    cannot be deleted. Please reassign products to another category
-                    or delete the products first.
+                    To maintain catalog integrity, categories with linked
+                    products cannot be deleted. Please reassign products to
+                    another category or delete the products first.
                   </p>
                 </div>
               </div>
@@ -657,8 +761,8 @@ export default function CategoriesIndex({ categories }: CategoriesIndexProps) {
               <div className="rounded-lg border border-red-200 bg-red-50 p-3">
                 <p className="text-sm text-red-800">
                   <strong>Warning:</strong> This category has{' '}
-                  {categoryToDelete.children.length} sub-categories that will also
-                  be deleted.
+                  {categoryToDelete.children.length} sub-categories that will
+                  also be deleted.
                 </p>
               </div>
             )}

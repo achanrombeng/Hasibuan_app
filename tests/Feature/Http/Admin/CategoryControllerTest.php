@@ -50,6 +50,77 @@ describe('Admin CategoryController', function () {
             );
     });
 
+    it('paginates root categories and preserves stats and reorder list', function () {
+        $admin = createAdmin();
+        $admin->givePermissionTo('view categories');
+
+        for ($i = 1; $i <= 25; $i++) {
+            Category::create([
+                'name' => sprintf('Category %02d', $i),
+                'parent_id' => null,
+                'sort_order' => $i,
+                'is_active' => true,
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Categories/Index')
+                ->has('categories.data', 20)
+                ->where('categories.total', 25)
+                ->where('categories.per_page', 20)
+                ->where('categories.last_page', 2)
+                ->where('stats.total_categories', 25)
+                ->has('reorderCategories', 25)
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', ['per_page' => 10, 'page' => 2]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Admin/Categories/Index')
+                ->has('categories.data', 10)
+                ->where('categories.current_page', 2)
+                ->where('categories.per_page', 10)
+                ->where('categories.last_page', 3)
+            );
+    });
+
+    it('searches and sorts paginated categories', function () {
+        $admin = createAdmin();
+        $admin->givePermissionTo('view categories');
+
+        $alpha = Category::create(['name' => 'Alpha', 'sort_order' => 1, 'is_active' => true]);
+        $beta = Category::create(['name' => 'Beta', 'sort_order' => 2, 'is_active' => true]);
+        Category::create(['name' => 'Gamma', 'sort_order' => 3, 'is_active' => true]);
+        Category::create([
+            'name' => 'Special Child',
+            'parent_id' => $beta->id,
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', ['search' => 'Special', 'per_page' => 10]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('categories.data', 1)
+                ->where('categories.data.0.id', $beta->id)
+            );
+
+        $this->actingAs($admin)
+            ->get(route('admin.categories.index', ['sort' => 'name_desc', 'per_page' => 10]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('categories.data', 3)
+                ->where('categories.data.0.name', 'Gamma')
+                ->where('categories.data.1.name', 'Beta')
+                ->where('categories.data.2.name', $alpha->name)
+            );
+    });
+
     it('shows create category form', function () {
         $admin = createAdmin();
         $admin->givePermissionTo('create categories');
